@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.*.local
+dist/
+build/
+.vercel
+*.bak
+*.migration-backup.db
+*.tsbuildinfo
+prisma/dev.db
+prisma/dev.db-journal
+prisma/*.db
+

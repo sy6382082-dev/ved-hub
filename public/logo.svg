@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <rect width="48" height="48" rx="12" fill="#0047BA" />
+  <!-- Handle -->
+  <path d="M18 16C18 12.6863 20.6863 10 24 10C27.3137 10 30 12.6863 30 16" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" fill="none" />
+  <!-- Bold V -->
+  <path d="M11 18L24 38L37 18" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+  <!-- Hub Dot -->
+  <circle cx="24" cy="25" r="3.5" fill="#F59E0B" />
+</svg>
