@@ -148,8 +148,8 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
               </span>
             </div>
 
-            <p className="text-xs text-[#737373] mt-3 line-clamp-3 leading-relaxed">
-              {product.description}
+            <p className="text-xs text-[#737373] mt-3 line-clamp-3 leading-relaxed whitespace-pre-line">
+              {product.description || 'Authentic VED-HUB verified product with standard manufacturer warranty and genuine packaging.'}
             </p>
 
             {/* Add to cart section */}

@@ -85,6 +85,45 @@ export function MobileMenu({
             >
               <span>All Products</span>
             </Link>
+
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[#737373] px-2 pt-3 pb-1">
+              VED-HUB Info &amp; Help
+            </p>
+            <Link
+              href="/about"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#171717] hover:bg-[#f5f5f5] transition-colors"
+            >
+              <span>About Us</span>
+            </Link>
+            <Link
+              href="/contact"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#171717] hover:bg-[#f5f5f5] transition-colors"
+            >
+              <span>Contact Us</span>
+            </Link>
+            <Link
+              href="/return-policy"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#171717] hover:bg-[#f5f5f5] transition-colors"
+            >
+              <span>7-Day Return Policy</span>
+            </Link>
+            <Link
+              href="/privacy"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#171717] hover:bg-[#f5f5f5] transition-colors"
+            >
+              <span>Privacy Policy</span>
+            </Link>
+            <Link
+              href="/terms"
+              onClick={onClose}
+              className="flex items-center justify-between px-3 py-2 rounded-md text-xs font-medium text-[#171717] hover:bg-[#f5f5f5] transition-colors"
+            >
+              <span>Terms &amp; Conditions</span>
+            </Link>
           </div>
         </div>
 

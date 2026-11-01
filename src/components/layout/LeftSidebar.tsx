@@ -14,6 +14,8 @@ import {
   ChevronRight,
   Headphones,
   Sparkles,
+  Info,
+  PhoneCall,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -152,7 +154,33 @@ export function LeftSidebar() {
             <span>Settings</span>
           </Link>
 
-          {/* 6. Admin Console (if Admin role) */}
+          {/* 6. About Us */}
+          <Link
+            href="/about"
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+              pathname === '/about'
+                ? 'bg-blue-50 text-[#2874f0] shadow-2xs'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <Info className="w-4 h-4 stroke-[2.2]" />
+            <span>About Us</span>
+          </Link>
+
+          {/* 7. Contact Support */}
+          <Link
+            href="/contact"
+            className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-bold transition-all ${
+              pathname === '/contact'
+                ? 'bg-blue-50 text-[#2874f0] shadow-2xs'
+                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+            }`}
+          >
+            <PhoneCall className="w-4 h-4 stroke-[2.2]" />
+            <span>Contact Us</span>
+          </Link>
+
+          {/* 8. Admin Console (if Admin role) */}
           {user?.role === 'ADMIN' && (
             <Link
               href="/admin"

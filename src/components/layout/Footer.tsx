@@ -39,33 +39,33 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/about" className="hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-white transition-colors">
                   Contact Us
                 </Link>
               </li>
               <li>
                 <Link href="/about" className="hover:text-white transition-colors">
-                  About Us
+                  Brand Authenticity
                 </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Careers
-                </span>
+                <Link href="/return-policy" className="hover:text-white transition-colors">
+                  7-Day Return Promise
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  VED-HUB Stories
-                </span>
+                <Link href="/search?q=" className="hover:text-white transition-colors">
+                  Product Catalogue
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Press Releases
-                </span>
-              </li>
-              <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Corporate Information
-                </span>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Bulk &amp; Reseller Supply
+                </Link>
               </li>
             </ul>
           </div>
@@ -107,18 +107,18 @@ export function Footer() {
           {/* Col 3: HELP */}
           <div className="space-y-3">
             <h4 className="font-bold text-white uppercase text-[11px] tracking-wider">
-              Help
+              Help &amp; Support
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a href="#faq-section" className="hover:text-white transition-colors">
-                  Payments
-                </a>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Customer Helpline
+                </Link>
               </li>
               <li>
-                <a href="#faq-section" className="hover:text-white transition-colors">
-                  Shipping &amp; Delivery
-                </a>
+                <Link href="/account/orders" className="hover:text-white transition-colors">
+                  Order Tracking
+                </Link>
               </li>
               <li>
                 <Link href="/return-policy" className="hover:text-white transition-colors">
@@ -126,14 +126,14 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#faq-section" className="hover:text-white transition-colors">
-                  FAQ &amp; Tracking
-                </a>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Payments &amp; Invoices
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Report Infringement
-                </span>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Report an Issue
+                </Link>
               </li>
             </ul>
           </div>
@@ -145,39 +145,34 @@ export function Footer() {
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/return-policy" className="hover:text-white transition-colors">
-                  Cancellation &amp; Returns
+                <Link href="/privacy" className="hover:text-white transition-colors">
+                  Privacy Policy
                 </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Terms Of Use
-                </span>
+                <Link href="/terms" className="hover:text-white transition-colors">
+                  Terms of Use
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Security
-                </span>
+                <Link href="/return-policy" className="hover:text-white transition-colors">
+                  Return &amp; Refund Policy
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Privacy Policy
-                </span>
+                <Link href="/privacy" className="hover:text-white transition-colors">
+                  Security &amp; Cookies
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Sitemap
-                </span>
+                <Link href="/contact" className="hover:text-white transition-colors">
+                  Grievance Officer
+                </Link>
               </li>
               <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  Grievance Redressal
-                </span>
-              </li>
-              <li>
-                <span className="hover:text-white transition-colors cursor-pointer">
-                  EPR Compliance
-                </span>
+                <Link href="/about" className="hover:text-white transition-colors">
+                  E-Commerce Compliance
+                </Link>
               </li>
             </ul>
           </div>
@@ -263,27 +258,27 @@ export function Footer() {
         <div className="max-w-7xl mx-auto flex flex-col lg:flex-row items-center justify-between gap-4 text-xs">
           {/* Quick links with golden icons */}
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-slate-300">
-            <span className="flex items-center gap-1.5 hover:text-amber-400 transition-colors cursor-pointer">
+            <Link href="/contact" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
               <Store className="w-4 h-4 text-amber-400" />
-              <span>Become a Seller</span>
-            </span>
-            <span className="flex items-center gap-1.5 hover:text-amber-400 transition-colors cursor-pointer">
+              <span>Reseller / Seller Inquiry</span>
+            </Link>
+            <Link href="/about" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
               <Award className="w-4 h-4 text-amber-400" />
-              <span>Advertise</span>
-            </span>
-            <span className="flex items-center gap-1.5 hover:text-amber-400 transition-colors cursor-pointer">
-              <Gift className="w-4 h-4 text-amber-400" />
-              <span>Gift Cards</span>
-            </span>
-            <a href="#faq-section" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
+              <span>About Us</span>
+            </Link>
+            <Link href="/privacy" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
+              <ShieldCheck className="w-4 h-4 text-amber-400" />
+              <span>Privacy &amp; Security</span>
+            </Link>
+            <Link href="/contact" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
               <HelpCircle className="w-4 h-4 text-amber-400" />
               <span>Help Center</span>
-            </a>
+            </Link>
           </div>
 
           {/* Copyright notice */}
           <div className="text-[#9e9e9e] text-center text-[11px]">
-            © 2007-{new Date().getFullYear()} {SITE_NAME}.com • All rights reserved
+            © {new Date().getFullYear()} {SITE_NAME} (ved-hub.in) • All rights reserved
           </div>
 
           {/* Payment Badges (Flipkart style) */}

@@ -15,6 +15,8 @@ import {
   Share2,
   ChevronDown,
   Loader2,
+  Sparkles,
+  Info,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
@@ -309,8 +311,11 @@ export default function ProductDetailPage({ params }: PageProps) {
 
             {/* Description */}
             <div className="space-y-1.5">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#737373]">Overview</h3>
-              <p className="text-xs sm:text-sm text-[#171717] leading-relaxed">{product.description}</p>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#737373]">Product Description</h3>
+              <div className="text-xs sm:text-sm text-[#171717] leading-relaxed whitespace-pre-line bg-[#fafafa] p-3.5 rounded-lg border border-[#e5e5e5]">
+                {product.description ||
+                  `Genuine ${product.name} delivered directly from VED-HUB fulfillment center. Features OEM quality verification, tamper-resistant packaging, and 7-day return coverage.`}
+              </div>
             </div>
 
             {/* Quick Specs Highlight (Color, Model, Capacity, Yield, Material) */}
@@ -467,6 +472,58 @@ export default function ProductDetailPage({ params }: PageProps) {
                   <span className="text-[10px] text-[#737373]">{sub}</span>
                 </div>
               ))}
+            </div>
+          </div>
+        </div>
+
+        {/* In-Depth Product Overview & Authenticity Details */}
+        <div className="mt-10 bg-white rounded-xl border border-[#e5e5e5] p-6 sm:p-8 space-y-6">
+          <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e5e5]">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+              <Info className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-bold text-[#171717]">
+                Product Details &amp; Genuine Brand Assurance
+              </h2>
+              <p className="text-[11px] text-[#737373]">
+                Verified catalogue entry • Safe multi-layer tamper-evident dispatch
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-relaxed">
+            <div className="space-y-2">
+              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <span>Genuine Quality Assurance</span>
+              </h3>
+              <p className="text-[#737373]">
+                Every unit sourced under the VED-HUB inventory seal undergoes rigorous quality checks. Consumable batches feature verified manufacturer serial numbers to safeguard your hardware and maintain clean print heads.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                <Truck className="w-3.5 h-3.5 text-blue-600" />
+                <span>Express Insured Logistics</span>
+              </h3>
+              <p className="text-[#737373]">
+                Dispatched in reinforced leak-resistant and shock-absorbing cartons. Shipped via premier Indian courier services with real-time SMS updates and tracking numbers visible in your <Link href="/account/orders" className="text-blue-700 underline font-medium">Order History</Link>.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
+                <span>7-Day Return Coverage</span>
+              </h3>
+              <p className="text-[#737373]">
+                Protected under VED-HUB&apos;s standard return guarantee. In the unlikely event of transit damage or an incorrect item, request an immediate replacement or full refund under our{' '}
+                <Link href="/return-policy" className="text-blue-700 underline font-semibold">
+                  7-Day Return Policy
+                </Link>.
+              </p>
             </div>
           </div>
         </div>
