@@ -36,7 +36,7 @@ export function FlipkartCategoryStrip({ activeTab, onSelectTab }: FlipkartCatego
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative px-3 sm:px-4 py-2 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition-all shrink-0 cursor-pointer ${
+                className={`relative px-3 sm:px-4 py-2 flex items-center gap-1.5 whitespace-nowrap rounded-lg transition-all duration-200 active:scale-95 shrink-0 cursor-pointer ${
                   isActive
                     ? 'text-[#2874f0] font-bold bg-blue-50/60'
                     : 'text-slate-700 hover:text-slate-900 hover:bg-slate-50'

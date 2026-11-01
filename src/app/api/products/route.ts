@@ -119,7 +119,14 @@ export async function GET(req: NextRequest) {
 
     if (inStock === 'true') products = products.filter((p) => p.inStock);
 
-    return NextResponse.json({ products });
+    return NextResponse.json(
+      { products },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   } catch (error) {
     console.error('[GET /api/products] Falling back to static catalog:', error);
     let filtered = [...fallbackProducts];
@@ -139,7 +146,14 @@ export async function GET(req: NextRequest) {
     if (inStock === 'true') {
       filtered = filtered.filter((p) => p.inStock);
     }
-    return NextResponse.json({ products: filtered });
+    return NextResponse.json(
+      { products: filtered },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   }
 }
 

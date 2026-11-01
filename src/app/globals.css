@@ -138,3 +138,60 @@ body {
   background: linear-gradient(90deg, #1f1f1f 25%, #2a2a2a 50%, #1f1f1f 75%);
   background-size: 600px 100%;
 }
+
+/* Subtle Smooth Animations & Interactions */
+@keyframes softFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes subtleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes softGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(40, 116, 240, 0);
+  }
+  50% {
+    box-shadow: 0 4px 14px rgba(40, 116, 240, 0.18);
+  }
+}
+
+.animate-fade-up {
+  animation: softFadeUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float {
+  animation: subtleFloat 3s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: softGlow 2.5s ease-in-out infinite;
+}
+
+/* Micro-interaction smooth card physics */
+.product-card-motion {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.product-card-motion:hover {
+  transform: translateY(-4px);
+}
+
+/* Hardware accelerated smooth image rendering */
+img {
+  content-visibility: auto;
+}

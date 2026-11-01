@@ -4,7 +4,7 @@ import { products as fallbackProducts } from '@/data/products';
 import { FlipkartHomePageClient } from '@/components/home/FlipkartHomePageClient';
 import type { Product, Category } from '@/types';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60; // ISR cache on Vercel Edge CDN (instant page loads, zero buffering)
 
 export default async function HomePage() {
   let productsList: Product[] = fallbackProducts;

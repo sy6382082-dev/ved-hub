@@ -199,6 +199,7 @@ async function run() {
 
   // STEP 6: Register New Customer Account
   const testCustomerEmail = `customer_${Date.now()}@ved-hub.in`;
+  const testCustomerPhone = `98${Math.floor(10000000 + Math.random() * 90000000)}`;
   const testCustomerPassword = 'Password123!';
   console.log(`\n▶ STEP 6: Creating New Customer Account (${testCustomerEmail})...`);
 
@@ -210,7 +211,7 @@ async function run() {
       password: testCustomerPassword,
       firstName: 'Aarav',
       lastName: 'Patel',
-      phone: '9823456789',
+      phone: testCustomerPhone,
     }),
   });
 

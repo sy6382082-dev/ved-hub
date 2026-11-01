@@ -182,7 +182,7 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
                   <span
                     className={`text-[9px] sm:text-xs font-black uppercase tracking-wider px-2 py-0.5 sm:px-2.5 sm:py-1 rounded text-white ${slide.badgeColor} shadow-xs flex items-center gap-1 shrink-0`}
                   >
-                    <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                    <Sparkles className="w-2.5 h-2.5 sm:w-3 sm:h-3 animate-float" />
                     {slide.badge}
                   </span>
                   <span className="text-[10px] sm:text-xs font-bold text-amber-300 hidden sm:inline-flex items-center gap-1">
