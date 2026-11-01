@@ -25,7 +25,7 @@ export default function AdminLoginPage() {
     setIsLoading(false);
 
     if (result.success) {
-      router.replace('/admin');
+      window.location.href = '/admin';
     } else {
       setError(result.error ?? 'Unable to sign in. Please try again.');
     }

@@ -7,6 +7,7 @@ import {
   Plus,
   Search,
   AlertTriangle,
+  AlertCircle,
   CheckCircle,
   Eye,
   Trash2,
@@ -21,6 +22,11 @@ import {
   MapPin,
   Clock,
   User,
+  Users,
+  UserPlus,
+  KeyRound,
+  Mail,
+  Phone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -111,6 +117,18 @@ export interface AdminOrder {
   items: AdminOrderItem[];
 }
 
+export interface AdminTeamUser {
+  id: string;
+  email: string;
+  phone: string | null;
+  role: string;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  createdAt: string;
+  isCurrentAdmin: boolean;
+}
+
 interface Props {
   adminUser: { id: string; email: string; role: string };
   initialProducts: AdminProduct[];
@@ -142,7 +160,7 @@ export default function AdminDashboardClient({
     document.documentElement.classList.remove('dark');
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'products' | 'orders'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'team'>('products');
 
   // Products state
   const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
@@ -166,6 +184,20 @@ export default function AdminDashboardClient({
     cancelledOrders: 0,
     totalRevenue: 0,
   });
+
+  // Team & Reseller Management state
+  const [adminUsers, setAdminUsers] = useState<AdminTeamUser[]>([]);
+  const [adminUsersLoading, setAdminUsersLoading] = useState(false);
+  const [createAdminModalOpen, setCreateAdminModalOpen] = useState(false);
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [newAdminFirstName, setNewAdminFirstName] = useState('');
+  const [newAdminLastName, setNewAdminLastName] = useState('');
+  const [newAdminPhone, setNewAdminPhone] = useState('');
+  const [newAdminError, setNewAdminError] = useState('');
+  const [isCreatingAdmin, setIsCreatingAdmin] = useState(false);
+  const [deleteAdminTarget, setDeleteAdminTarget] = useState<AdminTeamUser | null>(null);
+  const [isDeletingAdmin, setIsDeletingAdmin] = useState(false);
 
   // Modal states for products
   const [editModalOpen, setEditModalOpen] = useState(false);
@@ -231,6 +263,94 @@ export default function AdminDashboardClient({
       fetchOrders();
     }
   }, [activeTab, fetchOrders]);
+
+  // Fetch admin & reseller users from API
+  const fetchAdminUsers = useCallback(async () => {
+    setAdminUsersLoading(true);
+    try {
+      const res = await fetch('/api/admin/users');
+      if (res.ok) {
+        const data = await res.json();
+        setAdminUsers(data.users || []);
+      }
+    } catch (err) {
+      console.error('Failed to fetch admin users', err);
+    } finally {
+      setAdminUsersLoading(false);
+    }
+  }, []);
+
+  // Load team on mount and when switching to team tab
+  useEffect(() => {
+    fetchAdminUsers();
+  }, [fetchAdminUsers]);
+
+  const handleCreateAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setNewAdminError('');
+    if (!newAdminEmail.trim()) {
+      setNewAdminError('Email address is required.');
+      return;
+    }
+    if (!newAdminPassword || newAdminPassword.length < 8) {
+      setNewAdminError('Password must be at least 8 characters long.');
+      return;
+    }
+
+    setIsCreatingAdmin(true);
+    try {
+      const res = await fetch('/api/admin/users', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: newAdminEmail.trim(),
+          password: newAdminPassword,
+          firstName: newAdminFirstName.trim(),
+          lastName: newAdminLastName.trim(),
+          phone: newAdminPhone.trim() || undefined,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to create admin profile');
+      }
+
+      showToast('success', data.message || 'New Reseller / Admin account created successfully!');
+      setCreateAdminModalOpen(false);
+      setNewAdminEmail('');
+      setNewAdminPassword('');
+      setNewAdminFirstName('');
+      setNewAdminLastName('');
+      setNewAdminPhone('');
+      fetchAdminUsers();
+    } catch (err: unknown) {
+      setNewAdminError(err instanceof Error ? err.message : 'Error creating admin profile');
+    } finally {
+      setIsCreatingAdmin(false);
+    }
+  };
+
+  const handleConfirmDeleteAdmin = async () => {
+    if (!deleteAdminTarget) return;
+    setIsDeletingAdmin(true);
+    try {
+      const res = await fetch(`/api/admin/users/${deleteAdminTarget.id}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to remove admin profile');
+      }
+      showToast('success', data.message || 'Admin profile removed successfully.');
+      setDeleteAdminTarget(null);
+      fetchAdminUsers();
+    } catch (err: unknown) {
+      showToast('error', err instanceof Error ? err.message : 'Failed to remove admin');
+    } finally {
+      setIsDeletingAdmin(false);
+    }
+  };
 
   // Refresh products list
   const refreshProducts = async () => {
@@ -634,6 +754,20 @@ export default function AdminDashboardClient({
                 <span>Add Product</span>
               </Button>
             )}
+            {activeTab === 'team' && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setNewAdminError('');
+                  setCreateAdminModalOpen(true);
+                }}
+                className="font-bold flex items-center gap-1.5 shadow-sm text-xs bg-black text-white hover:bg-neutral-800"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>Add Admin / Reseller</span>
+              </Button>
+            )}
           </div>
         </div>
 
@@ -661,6 +795,18 @@ export default function AdminDashboardClient({
           >
             <ShoppingBag className="w-4 h-4" />
             <span>Orders Management ({orderMetrics.totalOrders})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('team')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === 'team'
+                ? 'bg-black text-white'
+                : 'bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Team & Resellers ({adminUsers.length > 0 ? adminUsers.length : '1+'})</span>
           </button>
         </div>
 
@@ -1220,6 +1366,188 @@ export default function AdminDashboardClient({
                                 <Eye className="w-3.5 h-3.5" />
                                 <span>Inspect</span>
                               </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ═════════════════════════════════════════════════════════════════════ */}
+        {/* TAB 3: TEAM & RESELLERS MANAGEMENT */}
+        {/* ═════════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'team' && (
+          <div className="space-y-6">
+            {/* Metric Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Administrators</div>
+                <div className="text-2xl font-black text-slate-900 mt-1">{adminUsers.length}</div>
+                <div className="text-[10px] text-emerald-600 font-semibold mt-1">
+                  Full CRUD & Catalog Access
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Multi-Reseller Permissions</div>
+                <div className="text-2xl font-black text-blue-600 mt-1">Active</div>
+                <div className="text-[10px] text-slate-500 mt-1">
+                  Product CRUD, Stock, Orders
+                </div>
+              </div>
+
+              <div className="p-4 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Active Profile</div>
+                <div className="text-sm font-black text-slate-900 mt-2 truncate font-mono">{adminUser.email}</div>
+                <div className="text-[10px] text-slate-500 mt-1">
+                  Signed in as Administrator
+                </div>
+              </div>
+            </div>
+
+            {/* Info Notice */}
+            <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-blue-900">
+              <div className="space-y-1">
+                <div className="font-bold flex items-center gap-1.5 text-blue-800">
+                  <ShieldCheck className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span>Reseller Multi-Account Permissions</span>
+                </div>
+                <p className="text-blue-700 text-[11px] leading-relaxed">
+                  Every reseller profile listed below can log in at <code className="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono text-[10px]">/admin</code> or <code className="bg-white px-1.5 py-0.5 rounded border border-blue-200 font-mono text-[10px]">/admin/login</code> to create products, manage stock levels, update categories, and handle customer order dispatches.
+                </p>
+              </div>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setNewAdminError('');
+                  setCreateAdminModalOpen(true);
+                }}
+                className="shrink-0 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>Add Reseller Admin</span>
+              </Button>
+            </div>
+
+            {/* Team Table */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+              <div className="p-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-slate-900">Authorized Team Members</h3>
+                  <p className="text-[11px] text-slate-400">All registered resellers and administrators with console credentials</p>
+                </div>
+                <button
+                  onClick={fetchAdminUsers}
+                  disabled={adminUsersLoading}
+                  className="p-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-slate-900 hover:bg-slate-50 text-xs flex items-center gap-1 transition-colors"
+                  title="Refresh team list"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${adminUsersLoading ? 'animate-spin' : ''}`} />
+                  <span className="hidden sm:inline text-[11px]">Refresh</span>
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50/60 text-slate-400 uppercase font-black tracking-wider text-[10px]">
+                      <th className="py-3 px-4">Administrator / Reseller</th>
+                      <th className="py-3 px-4">Contact Phone</th>
+                      <th className="py-3 px-4">Role Privileges</th>
+                      <th className="py-3 px-4">Account Created</th>
+                      <th className="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    {adminUsersLoading && adminUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-slate-400">
+                          <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2 text-slate-300" />
+                          <p className="text-xs">Loading administrators & resellers...</p>
+                        </td>
+                      </tr>
+                    ) : adminUsers.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="py-12 text-center text-slate-400">
+                          <Users className="w-8 h-8 mx-auto mb-2 text-slate-300" />
+                          <p className="font-bold text-slate-700">No reseller profiles added yet</p>
+                          <p className="text-xs text-slate-400 mt-1">Click &ldquo;Add Admin / Reseller&rdquo; above to onboard your first partner.</p>
+                        </td>
+                      </tr>
+                    ) : (
+                      adminUsers.map((user) => {
+                        const initials = (user.firstName?.[0] || user.email[0] || 'A').toUpperCase();
+                        return (
+                          <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
+                            <td className="py-3 px-4">
+                              <div className="flex items-center gap-3">
+                                <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0 text-xs">
+                                  {initials}
+                                </div>
+                                <div>
+                                  <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                                    <span>{user.fullName || 'Admin User'}</span>
+                                    {user.isCurrentAdmin && (
+                                      <span className="text-[9px] font-bold bg-neutral-900 text-white px-1.5 py-0.2 rounded">
+                                        You
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div className="text-[11px] text-slate-400 font-mono flex items-center gap-1 mt-0.5">
+                                    <Mail className="w-3 h-3 text-slate-400" />
+                                    <span>{user.email}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-600 font-mono text-[11px]">
+                              {user.phone ? (
+                                <span className="flex items-center gap-1">
+                                  <Phone className="w-3 h-3 text-slate-400" />
+                                  <span>+91 {user.phone}</span>
+                                </span>
+                              ) : (
+                                <span className="text-slate-300 italic">Not set</span>
+                              )}
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 uppercase tracking-wide">
+                                <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                                <span>{user.isCurrentAdmin ? 'Super Admin' : 'Reseller Admin'}</span>
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-4 text-slate-500 text-[11px]">
+                              {new Date(user.createdAt).toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </td>
+
+                            <td className="py-3 px-4 text-right">
+                              {user.isCurrentAdmin ? (
+                                <span className="text-[10px] text-slate-400 italic px-2 py-1">
+                                  Current Session
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => setDeleteAdminTarget(user)}
+                                  className="px-2.5 py-1.5 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 text-xs font-semibold inline-flex items-center gap-1 transition-colors"
+                                  title="Revoke admin privileges"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <span>Revoke</span>
+                                </button>
+                              )}
                             </td>
                           </tr>
                         );
@@ -1803,6 +2131,187 @@ export default function AdminDashboardClient({
               >
                 {isDeleting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                 <span>Confirm Delete</span>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {/* CREATE ADMIN / RESELLER MODAL */}
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {createAdminModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 my-8">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                  <UserPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Add Reseller / Administrator</h3>
+                  <p className="text-[11px] text-slate-400">Grant full catalog CRUD and store management privileges</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCreateAdminModalOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {newAdminError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+                <span>{newAdminError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateAdmin} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">First Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Rahul"
+                    value={newAdminFirstName}
+                    onChange={(e) => setNewAdminFirstName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Last Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Sharma"
+                    value={newAdminLastName}
+                    onChange={(e) => setNewAdminLastName(e.target.value)}
+                    className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-black"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Email Address (Login ID)</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="reseller@ved-hub.in"
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-black font-mono"
+                  />
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1">This email will be used to log in at /admin</p>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number (Optional)</label>
+                <div className="relative">
+                  <Phone className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="tel"
+                    placeholder="9876543210"
+                    value={newAdminPhone}
+                    onChange={(e) => setNewAdminPhone(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-black font-mono"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                <div className="relative">
+                  <KeyRound className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
+                  <input
+                    type="password"
+                    required
+                    minLength={8}
+                    placeholder="At least 8 characters"
+                    value={newAdminPassword}
+                    onChange={(e) => setNewAdminPassword(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-200 focus:outline-none focus:border-black"
+                  />
+                </div>
+                <p className="text-[10px] text-slate-400 mt-1">Provide a strong password for this reseller account</p>
+              </div>
+
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 leading-relaxed">
+                ℹ️ <strong>Permissions:</strong> This profile will receive immediate access to sign in at <code className="bg-white px-1 py-0.5 rounded border border-slate-200 font-mono text-[10px]">/admin</code> to add products, adjust stock, manage orders, and run CRUD actions.
+              </div>
+
+              <div className="flex gap-3 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 text-xs"
+                  onClick={() => setCreateAdminModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={isCreatingAdmin}
+                  className="flex-1 text-xs font-bold flex items-center justify-center gap-1.5 bg-black text-white hover:bg-neutral-800"
+                >
+                  {isCreatingAdmin && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Create Reseller Account</span>
+                </Button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {/* CONFIRM REVOKE / REMOVE ADMIN MODAL */}
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {deleteAdminTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-slate-200 shadow-2xl space-y-4 text-center">
+            <div className="w-14 h-14 rounded-2xl bg-red-100 text-red-600 mx-auto flex items-center justify-center">
+              <Trash2 className="w-7 h-7" />
+            </div>
+
+            <h3 className="text-lg font-bold text-slate-900">
+              Revoke Administrator Access
+            </h3>
+
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Are you sure you want to remove administrator privileges for{' '}
+              <strong>{deleteAdminTarget.fullName || deleteAdminTarget.email}</strong>?
+              <span className="block mt-1 font-mono text-slate-400">
+                {deleteAdminTarget.email}
+              </span>
+            </p>
+
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 text-left">
+              ⚠️ If this user account has existing orders or transactions, their role will be safely converted to a Customer account to preserve audit records.
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button
+                variant="outline"
+                className="flex-1 text-xs"
+                onClick={() => setDeleteAdminTarget(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                disabled={isDeletingAdmin}
+                className="flex-1 text-xs font-bold flex items-center justify-center gap-1.5 bg-red-600 text-white hover:bg-red-700"
+                onClick={handleConfirmDeleteAdmin}
+              >
+                {isDeletingAdmin && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Confirm Revoke</span>
               </Button>
             </div>
           </div>

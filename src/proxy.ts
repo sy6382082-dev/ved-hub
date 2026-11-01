@@ -13,7 +13,7 @@ export async function proxy(req: NextRequest) {
   const isProtected = PROTECTED.some((p) => pathname === p || pathname.startsWith(p + '/'));
   const isAuthPage = AUTH_ONLY.some((p) => pathname.startsWith(p));
 
-  const token = req.cookies.get('brother_session')?.value;
+  const token = req.cookies.get('vedhub_session')?.value || req.cookies.get('brother_session')?.value;
   const session = token ? await verifySession(token) : null;
 
   if (isAdminRoute && !isAdminLoginPage) {
@@ -38,7 +38,7 @@ export async function proxy(req: NextRequest) {
   }
 
   if (isAuthPage && session) {
-    return NextResponse.redirect(new URL('/account', req.url));
+    return NextResponse.redirect(new URL('/', req.url));
   }
 
   return NextResponse.next();

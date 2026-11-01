@@ -27,7 +27,7 @@ function LoginForm() {
     const result = await login(email.trim(), password);
     setIsLoading(false);
     if (result.success) {
-      router.push(redirect);
+      window.location.href = '/';
     } else {
       setError(result.error ?? 'Login failed. Please try again.');
     }
