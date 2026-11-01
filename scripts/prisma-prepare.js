@@ -109,7 +109,7 @@ try {
   process.exit(1);
 }
 
-// 6. Automatically synchronize PostgreSQL schema if deployed with real database connection
+// 6. Automatically synchronize PostgreSQL schema and seed data on Vercel build
 const isRealPgConnection =
   isPostgres &&
   databaseUrl &&
@@ -129,7 +129,26 @@ if (isRealPgConnection) {
       },
     });
     console.log(`[Prisma-Prepare] PostgreSQL database tables successfully synchronized!`);
+
+    // Automatically seed products, inventory & admin account if data-backup.json exists
+    const backupPath = path.join(rootDir, 'prisma', 'data-backup.json');
+    if (fs.existsSync(backupPath)) {
+      try {
+        console.log(`[Prisma-Prepare] Importing products, categories & admin user into PostgreSQL...`);
+        execSync('npx tsx scripts/import-postgres-data.ts', {
+          cwd: rootDir,
+          stdio: 'inherit',
+          env: {
+            ...process.env,
+            DATABASE_URL: databaseUrl,
+          },
+        });
+        console.log(`[Prisma-Prepare] Database successfully seeded!`);
+      } catch (seedErr) {
+        console.warn(`[Prisma-Prepare] Note: Seeding skipped:`, seedErr.message);
+      }
+    }
   } catch (err) {
-    console.warn(`[Prisma-Prepare] Note: Database synchronization could not run during build (may require network access at runtime).`, err.message);
+    console.warn(`[Prisma-Prepare] Note: Database synchronization could not run during build:`, err.message);
   }
 }
