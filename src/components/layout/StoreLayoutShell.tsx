@@ -40,7 +40,7 @@ export function StoreLayoutShell({ children }: { children: React.ReactNode }) {
       <LeftSidebar />
 
       {/* Main wrapper offset by Left Sidebar on laptop */}
-      <div className="flex-1 flex flex-col md:pl-60 lg:pl-64 min-h-screen">
+      <div className="flex-1 flex flex-col md:pl-64 lg:pl-68 min-h-screen">
         <Header />
         <main id="main-content" className="flex-1 pb-16 md:pb-0 animate-fade-in transition-all">
           {children}
