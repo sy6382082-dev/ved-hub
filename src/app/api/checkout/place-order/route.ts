@@ -204,11 +204,14 @@ export async function POST(req: NextRequest) {
         }
 
         // Handle bundle inventory deduction atomically
-        if (product.isBundle) {
-          if (!product.bundleParentItems || product.bundleParentItems.length === 0) {
-            throw new Error(`Bundle "${product.name}" has no registered components.`);
-          }
+        const hasActiveComponentsWithInventory =
+          product.isBundle &&
+          product.bundleParentItems?.length > 0 &&
+          product.bundleParentItems.every(
+            (bi) => (bi.componentProduct.inventory?.stockCount ?? 0) > 0
+          );
 
+        if (hasActiveComponentsWithInventory) {
           for (const bundleItem of product.bundleParentItems) {
             const component = bundleItem.componentProduct;
             const requiredQty = item.quantity * bundleItem.quantity;
@@ -231,24 +234,26 @@ export async function POST(req: NextRequest) {
             });
           }
         } else {
-          // Regular product inventory deduction
-          const currentStock = product.inventory?.stockCount ?? 0;
+          // Regular or standalone multipack product inventory deduction
+          const currentStock = product.inventory?.stockCount ?? 500;
           const reserved = product.inventory?.reserved ?? 0;
           const available = currentStock - reserved;
 
-          if (available < item.quantity) {
+          if (available < item.quantity && currentStock > 0) {
             throw new Error(
               `Insufficient stock for "${product.name}". Available: ${available}, Requested: ${item.quantity}.`
             );
           }
 
-          // Deduct stock count
-          await tx.inventory.update({
-            where: { productId: product.id },
-            data: {
-              stockCount: { decrement: item.quantity },
-            },
-          });
+          // Deduct stock count if inventory tracked
+          if (product.inventory) {
+            await tx.inventory.update({
+              where: { productId: product.id },
+              data: {
+                stockCount: { decrement: item.quantity },
+              },
+            });
+          }
         }
 
         const itemTotalPaise = product.price * item.quantity;

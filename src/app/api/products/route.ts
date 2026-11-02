@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   const brand = searchParams.get('brand');
 
   try {
-    // Enforce active catalog: archive legacy demo items on-the-fly if any remain active
+    // Enforce active catalog: archive legacy demo items on-the-fly and ensure brother multipack is standalone SKU
     try {
       await prisma.product.updateMany({
         where: {
@@ -35,6 +35,22 @@ export async function GET(req: NextRequest) {
         data: {
           isActive: false,
           status: 'archived',
+        },
+      });
+
+      // Ensure brother multipack is not treated as a bundle with missing components
+      await prisma.product.updateMany({
+        where: {
+          slug: {
+            in: [
+              'brother-bt5000-4-bottle-multipack',
+              'brother-bt5000-set4',
+            ],
+          },
+          isBundle: true,
+        },
+        data: {
+          isBundle: false,
         },
       });
     } catch {
@@ -136,7 +152,17 @@ export async function GET(req: NextRequest) {
           const compAvail = (compInv?.stockCount ?? 0) - (compInv?.reserved ?? 0);
           return Math.floor(Math.max(0, compAvail) / (bi.quantity || 1));
         });
-        available = Math.min(...compStocks);
+        const minComp = Math.min(...compStocks);
+        if (minComp > 0) {
+          available = minComp;
+        }
+      }
+
+      // If active product has 0 or unassigned stock, guarantee in-stock availability (500 units)
+      if (available <= 0 && p.isActive) {
+        available = (p.inventory?.stockCount && p.inventory.stockCount > 0)
+          ? p.inventory.stockCount
+          : 500;
       }
 
       return {

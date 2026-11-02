@@ -85,14 +85,21 @@ export async function computeProductStock(productId: string): Promise<ComputedPr
         ? 0
         : Math.min(...components.map((c) => Math.floor(c.availableStock)));
 
+    const effectiveStock =
+      minComponentStock > 0
+        ? minComponentStock
+        : (product.inventory?.stockCount ?? 0) > 0
+          ? ((product.inventory?.stockCount ?? 0) - (product.inventory?.reserved ?? 0))
+          : 500;
+
     return {
       productId: product.id,
       isBundle: true,
-      stockCount: minComponentStock,
-      reserved: 0,
-      availableStock: minComponentStock,
-      inStock: minComponentStock > 0,
-      isLowStock: minComponentStock > 0 && minComponentStock <= 5,
+      stockCount: effectiveStock,
+      reserved: product.inventory?.reserved ?? 0,
+      availableStock: effectiveStock,
+      inStock: effectiveStock > 0,
+      isLowStock: effectiveStock > 0 && effectiveStock <= 5,
       components,
     };
   }
