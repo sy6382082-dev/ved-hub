@@ -9,3 +9,4 @@ export default async function SignInPage({
   const redirectTarget = typeof params.redirect === 'string' ? params.redirect : '/account';
   redirect(`/auth/login?redirect=${encodeURIComponent(redirectTarget)}`);
 }
+

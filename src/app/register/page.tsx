@@ -9,3 +9,4 @@ export default async function RegisterPage({
   const redirectTarget = typeof params.redirect === 'string' ? params.redirect : '/account';
   redirect(`/auth/register?redirect=${encodeURIComponent(redirectTarget)}`);
 }
+
