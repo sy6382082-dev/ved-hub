@@ -16,3 +16,6 @@ prisma/dev.db-wal
 prisma/*.db
 prisma/*.db-*
 
+
+.vercel
+.env*
