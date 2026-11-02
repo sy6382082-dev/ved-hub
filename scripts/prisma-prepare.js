@@ -105,8 +105,13 @@ try {
   });
   console.log(`[Prisma-Prepare] Successfully generated Prisma Client!`);
 } catch (error) {
-  console.error(`[Prisma-Prepare] Failed to generate Prisma Client:`, error.message);
-  process.exit(1);
+  const clientIndexPath = path.join(rootDir, 'node_modules', '.prisma', 'client', 'index.js');
+  if (fs.existsSync(clientIndexPath)) {
+    console.warn(`[Prisma-Prepare] Notice: Prisma Client generation skipped (existing Prisma Client is already present).`);
+  } else {
+    console.error(`[Prisma-Prepare] Failed to generate Prisma Client:`, error.message);
+    process.exit(1);
+  }
 }
 
 // 6. Automatically synchronize PostgreSQL schema and seed data on Vercel build

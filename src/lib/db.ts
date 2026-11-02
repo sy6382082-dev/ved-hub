@@ -39,7 +39,7 @@ function getDatabaseUrl(): string | undefined {
       if (rawPath === './dev.db' || rawPath === 'dev.db') {
         resolvedPath = path.resolve(process.cwd(), 'prisma', 'dev.db');
       } else {
-        resolvedPath = path.resolve(process.cwd(), rawPath);
+        resolvedPath = path.resolve(/*turbopackIgnore: true*/ process.cwd(), rawPath);
       }
     }
 
