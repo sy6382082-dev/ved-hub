@@ -169,15 +169,47 @@ async function main() {
         updatedAt: new Date(pr.updatedAt),
       },
       update: {
+        name: pr.name,
+        slug: pr.slug,
+        sku: pr.sku,
+        description: pr.description,
+        categoryId: pr.categoryId,
+        subCategory: pr.subCategory,
         price: pr.price,
         originalPrice: pr.originalPrice,
         discount: pr.discount,
         rating: pr.rating,
         reviewCount: pr.reviewCount,
+        images: pr.images,
+        features: pr.features,
+        specifications: pr.specifications,
+        badge: pr.badge,
+        featured: pr.featured,
         isActive: pr.isActive,
         status: pr.status,
       },
     });
+  }
+
+  // Clean up any extra products from Postgres (enforce exact 3 products)
+  const validProductIds = data.products.map((p: { id: string }) => p.id);
+  const deletedExtraInv = await prisma.inventory.deleteMany({
+    where: { productId: { notIn: validProductIds } },
+  });
+  const deletedExtraProds = await prisma.product.deleteMany({
+    where: { id: { notIn: validProductIds } },
+  });
+  if (deletedExtraProds.count > 0) {
+    console.log(`🧹 Cleaned up ${deletedExtraProds.count} obsolete products from PostgreSQL.`);
+  }
+
+  // Clean up any extra categories from Postgres (enforce exact 3 categories)
+  const validCategoryIds = data.categories.map((c: { id: string }) => c.id);
+  const deletedExtraCats = await prisma.category.deleteMany({
+    where: { id: { notIn: validCategoryIds } },
+  });
+  if (deletedExtraCats.count > 0) {
+    console.log(`🧹 Cleaned up ${deletedExtraCats.count} obsolete categories from PostgreSQL.`);
   }
 
   // 6. Bundle Items
