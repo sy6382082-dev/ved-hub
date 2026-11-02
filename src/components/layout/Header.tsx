@@ -64,7 +64,7 @@ export function Header() {
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#e5e5e5] no-print">
         {/* Top Announcement Bar - Clean single trust bar */}
-        <div className="bg-[#172337] text-white text-[11px] py-1.5 px-4 text-center font-medium border-b border-slate-800 flex items-center justify-center gap-2">
+        <div className="bg-[#172337] text-white text-xs sm:text-sm py-2 px-4 text-center font-medium border-b border-slate-800 flex items-center justify-center gap-2">
           <span>
             🚚 <strong>Free Express Delivery</strong> on orders ₹499+ • 100% Genuine Supplies • 7-Day Replacement Guarantee
           </span>
@@ -215,22 +215,6 @@ export function Header() {
               </button>
             </div>
           </div>
-
-          {/* Desktop Category Navigation */}
-          <nav className="hidden lg:flex items-center justify-center gap-8 py-2.5 border-t border-[#e5e5e5] text-xs font-medium text-[#737373]">
-            <Link href="/category/bracelets" className="hover:text-[#171717] transition-colors py-1">
-              Bracelets
-            </Link>
-            <Link href="/category/hand-accessories" className="hover:text-[#171717] transition-colors py-1">
-              Hand Accessories
-            </Link>
-            <Link href="/category/printer-ink" className="hover:text-[#171717] transition-colors py-1">
-              Printer Ink &amp; Cartridges
-            </Link>
-            <Link href="/search" className="hover:text-[#171717] transition-colors py-1">
-              All Products
-            </Link>
-          </nav>
         </div>
       </header>
 

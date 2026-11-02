@@ -30,24 +30,23 @@ export function BottomNavBar() {
   }
 
   const isHomeActive = pathname === '/';
-  const isAccountActive =
-    (pathname.startsWith('/account') || pathname.startsWith('/auth')) &&
-    pathname !== '/account/settings';
-  const isSettingsActive = pathname === '/account/settings';
   const isCategoriesActive = pathname.startsWith('/category') || categoriesDrawerOpen;
+  const isSettingsActive = pathname === '/account/settings';
+  const isAccountActive =
+    (pathname.startsWith('/account') || pathname.startsWith('/auth')) && !isSettingsActive;
 
   return (
     <>
       {/* Fixed Bottom Navigation Bar for Mobile */}
       <nav
         aria-label="Mobile Bottom Navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-1 py-1.5 transition-all no-print"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] px-1 py-2 transition-all no-print"
       >
         <div className="grid grid-cols-5 items-center">
           {/* 1. Home */}
           <Link
             href="/"
-            className={`flex flex-col items-center justify-center py-1 gap-1 text-[10px] font-bold transition-colors ${
+            className={`flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold transition-colors ${
               isHomeActive ? 'text-[#2874f0]' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -59,7 +58,7 @@ export function BottomNavBar() {
           <button
             type="button"
             onClick={() => setCategoriesDrawerOpen(true)}
-            className={`flex flex-col items-center justify-center py-1 gap-1 text-[10px] font-bold transition-colors ${
+            className={`flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold transition-colors ${
               isCategoriesActive ? 'text-[#2874f0]' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -71,12 +70,12 @@ export function BottomNavBar() {
           <button
             type="button"
             onClick={openCart}
-            className="flex flex-col items-center justify-center py-1 gap-1 text-[10px] font-bold text-slate-600 hover:text-slate-900 relative transition-colors"
+            className="flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 relative transition-colors"
           >
             <div className="relative">
               <ShoppingCart className="w-5 h-5 stroke-[2.2]" />
               {isHydrated && totalItems > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 bg-[#ff6161] text-white text-[9px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1.5 -right-2.5 bg-[#ff6161] text-white text-[10px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
                   {totalItems > 99 ? '99+' : totalItems}
                 </span>
               )}
@@ -87,7 +86,7 @@ export function BottomNavBar() {
           {/* 4. Account */}
           <Link
             href={user ? '/account' : '/auth/login'}
-            className={`flex flex-col items-center justify-center py-1 gap-1 text-[10px] font-bold transition-colors ${
+            className={`flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold transition-colors ${
               isAccountActive ? 'text-[#2874f0]' : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -98,7 +97,7 @@ export function BottomNavBar() {
           {/* 5. Settings */}
           <Link
             href={user ? '/account/settings' : '/auth/login'}
-            className={`flex flex-col items-center justify-center py-1 gap-1 text-[10px] font-bold transition-colors ${
+            className={`flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold transition-colors ${
               isSettingsActive ? 'text-[#2874f0]' : 'text-slate-600 hover:text-slate-900'
             }`}
           >

@@ -18,6 +18,8 @@ export const products: Product[] = [
     stockCount: 500,
     isBundle: false,
     images: [
+      '/images/products/brother-bt5000/brother-banner-extend-life.jpg',
+      '/images/products/brother-bt5000/brother-4pack-genuine-bottles.jpg',
       '/images/products/brother-bt5000/brother-bt5000-main.jpg',
       '/images/products/brother-bt5000/brother-bt5000-bottles.jpg',
       '/images/products/brother-bt5000/brother-bt5000-pack.jpg',

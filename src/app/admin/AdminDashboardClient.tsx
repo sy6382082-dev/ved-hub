@@ -291,10 +291,12 @@ export default function AdminDashboardClient({
     }
   }, []);
 
-  // Load team on mount and when switching to team tab
+  // Load team only when switching to team tab for instant admin console load
   useEffect(() => {
-    fetchAdminUsers();
-  }, [fetchAdminUsers]);
+    if (activeTab === 'team') {
+      fetchAdminUsers();
+    }
+  }, [activeTab, fetchAdminUsers]);
 
   const handleCreateAdmin = async (e: React.FormEvent) => {
     e.preventDefault();
