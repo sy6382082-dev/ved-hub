@@ -103,7 +103,7 @@ export function LeftSidebar() {
                   </Link>
                 ))}
                 <Link
-                  href="/search?q="
+                  href="/search"
                   className="block py-1.5 px-2 rounded-lg text-[11px] font-semibold text-slate-500 hover:text-slate-800"
                 >
                   All Products
@@ -143,7 +143,7 @@ export function LeftSidebar() {
 
           {/* 5. Settings */}
           <Link
-            href={user ? '/account/settings' : '/auth/login'}
+            href="/account/settings"
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
               isSettingsActive
                 ? 'bg-blue-50 text-[#2874f0] shadow-2xs'

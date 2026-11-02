@@ -109,7 +109,7 @@ function RegisterForm() {
 
             <Field id="email" label="Email address *" type="email" value={form.email} onChange={set('email')} icon={Mail} placeholder="you@example.com" error={fieldErrors.email} />
 
-            <Field id="phone" label="Mobile number (optional)" type="tel" value={form.phone} onChange={set('phone')} icon={Phone} placeholder="9876543210" error={fieldErrors.phone} />
+            <Field id="phone" label="Mobile number (optional)" type="tel" value={form.phone} onChange={set('phone')} icon={Phone} placeholder="9820012345" error={fieldErrors.phone} />
 
             <div>
               <label htmlFor="password" className="block text-xs font-medium text-[#171717] mb-1">Password *</label>

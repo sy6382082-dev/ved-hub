@@ -14,10 +14,8 @@ import { FlipkartHeroCarousel } from './FlipkartHeroCarousel';
 import { FlipkartDealsStrip } from './FlipkartDealsStrip';
 import { FlipkartInterestingFinds } from './FlipkartInterestingFinds';
 import { ProductCard } from '@/components/ui/ProductCard';
-import { PromoSection } from './PromoSection';
 import { FAQSection } from './FAQSection';
 import { ContactForm } from '@/components/forms/ContactForm';
-import { NewsletterForm } from '@/components/forms/NewsletterForm';
 import type { Product } from '@/types';
 
 interface FlipkartHomePageClientProps {
@@ -156,7 +154,7 @@ export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClie
                 </button>
               )}
               <Link
-                href="/search?q="
+                href="/search"
                 className="text-xs sm:text-sm font-bold text-[#2874f0] hover:underline inline-flex items-center gap-1"
               >
                 <span>Explore Full Store</span>
@@ -227,17 +225,11 @@ export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClie
         </div>
       </section>
 
-      {/* 7. Promotional Banner Section */}
-      <PromoSection />
-
-      {/* 8. Frequently Asked Questions */}
+      {/* 7. Frequently Asked Questions (Comprehensive Store Policies & Genuine Assurances) */}
       <FAQSection />
 
-      {/* 9. Contact Section */}
+      {/* 8. Direct Customer Care Inquiry Form */}
       <ContactForm />
-
-      {/* 10. Newsletter Section */}
-      <NewsletterForm />
     </div>
   );
 }

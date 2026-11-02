@@ -15,8 +15,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 23,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Brother+BT5000C+Cyan',
-      'https://placehold.co/600x600/0f172a/white?text=Cyan+Ink+Bottle+Angle',
+      'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
+      '/images/brother-ink-products.jpg',
     ],
     description:
       'Genuine Brother BT5000C cyan refill ink bottle engineered for ultra high-yield printing. Delivers vivid, smudge-resistant colour output ideal for professional documents, flyers, and photographs. Formulated specifically to prolong the life of your Brother ink tank printer heads.',
@@ -39,7 +39,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'brother-bt5000m',
@@ -54,8 +54,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 18,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Brother+BT5000M+Magenta',
-      'https://placehold.co/600x600/0f172a/white?text=Magenta+Ink+Nozzle',
+      'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80',
+      '/images/brother-ink-products.jpg',
     ],
     description:
       'Original Brother BT5000M magenta ink bottle crafted for precision colour calibration and rich, deep reds and pinks. Features an easy-pour spill-proof neck that fits securely onto the ink reservoir. Guaranteed to preserve warranty and maximize printhead longevity.',
@@ -78,7 +78,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'brother-bt5000y',
@@ -93,8 +93,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 31,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Brother+BT5000Y+Yellow',
-      'https://placehold.co/600x600/0f172a/white?text=Yellow+Ink+Packaging',
+      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=80',
+      '/images/brother-ink-products.jpg',
     ],
     description:
       'Genuine Brother BT5000Y yellow ink bottle providing luminous highlights and balanced warm palettes for all print needs. Developed to prevent clogging even during long periods of printer idle time. Recommended for home offices, schools, and design studios.',
@@ -117,7 +117,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'brother-btd60bk',
@@ -132,8 +132,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 41,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Brother+BTD60BK+Black',
-      'https://placehold.co/600x600/0f172a/white?text=Black+Ink+108ml+Bottle',
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+      '/images/brother-ink-products.jpg',
     ],
     description:
       'High-capacity Brother BTD60BK ultra-black ink bottle engineered for razor-sharp text documents and crisp monochrome graphics. Offering up to an astonishing 6,500 pages per bottle, it minimizes your cost per print to just a few paise per page. Essential for daily office and academic printing.',
@@ -156,7 +156,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Seller',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'brother-bt5000-set4',
@@ -172,7 +172,10 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 18,
     isBundle: true,
-    images: ['/images/brother-ink-products.jpg'],
+    images: [
+      '/images/brother-ink-products.jpg',
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+    ],
     description:
       'Original Brother CMYK 4-colour ink multi-pack containing one bottle each of BT5000C Cyan, BT5000M Magenta, BT5000Y Yellow, and BTD60BK Ultra Black. Complete replenishment set for Brother ink tank printers.',
     features: [
@@ -192,7 +195,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Bundle Offer',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
 
   // --- Additional Printer Ink (5 More) ---
@@ -209,8 +212,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 55,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Epson+003+Black+Ink',
-      'https://placehold.co/600x600/0f172a/white?text=Epson+EcoTank+Refill',
+      'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Genuine Epson 003 EcoTank Black ink bottle designed specifically for Epson L-series printers. Delivers up to 4,500 pages of crisp black typography with deep black saturation. Features key-lock nozzles that prevent cross-contamination during tank refills.',
@@ -232,7 +234,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Seller',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'epson-003-cyan',
@@ -247,7 +249,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 42,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Epson+003+Cyan+Ink',
+      'https://images.unsplash.com/photo-1579783900882-c0d3dad7b119?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Original Epson 003 Cyan dye ink bottle tailored for vivid sky blues and aquatic tones. Engineered to complement Epson Micro Piezo printhead technology for smooth gradations and grain-free photo outputs. Airtight sealed for freshness and long shelf life.',
@@ -267,7 +269,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'canon-gi-71-black',
@@ -282,7 +284,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 29,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Canon+GI-71+Black',
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Canon GI-71 genuine black ink bottle with high-density pigment ink for PIXMA G series printers. Provides water-resistant monochrome printouts that resist smudging even when marked with highlighters. Delivers immense value for high-volume student and office printing.',
@@ -303,7 +305,7 @@ const rawProducts: Product[] = [
     },
     badge: 'New',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'hp-gt51-black',
@@ -318,7 +320,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 34,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=HP+GT51+Black+Ink',
+      'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Genuine HP GT51 Original Black ink bottle offering crisp lines and dependable performance across HP Ink Tank and Smart Tank printers. Clean, resealable spill-free bottle allows effortless top-ups whenever needed. Produces professional documents that resist fading over decades.',
@@ -339,7 +341,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'brother-btd60bk-value-pack',
@@ -354,8 +356,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 15,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Brother+4-Bottle+Value+Pack',
-      'https://placehold.co/600x600/0f172a/white?text=4x+108ml+Pack+Offer',
+      '/images/brother-ink-products.jpg',
+      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Mega economy bundle containing four 108ml bottles of genuine Brother BTD60BK black ink. Perfect for commercial printing kiosks, offices, CA firms, and coaching institutes needing colossal uninterrupted output. Delivers up to 26,000 total black pages at the most economical per-page price.',
@@ -377,7 +379,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Value',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
 
   // --- Bracelets (8 products) ---
@@ -394,8 +396,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 16,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Kundan+Gold+Bangles+6pcs',
-      'https://placehold.co/600x600/0f172a/white?text=Kundan+Detail+View',
+      'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'A majestic set of 6 handcrafted Kundan bangles plated in warm 22K yellow gold. Accented with hand-cut faceted glass stones, delicate faux pearls, and traditional Rajasthani meenakari enameling on the inner rim. Elevates your festive attire for weddings, Diwali celebrations, and sangeet evenings.',
@@ -417,7 +418,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'sterling-silver-charm-bracelet',
@@ -432,8 +433,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 22,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Sterling+Silver+Charm+Bracelet',
-      'https://placehold.co/600x600/0f172a/white?text=Silver+Bracelet+Charms',
+      'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Classic 925 sterling silver snake-chain charm bracelet complete with 5 symbolic lucky charms including an evil eye, lotus blossom, and heart pendant. Fitted with a secure barrel clasp for effortless daily wear. Designed to be personalized with modular charms for milestones and anniversaries.',
@@ -455,7 +455,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Seller',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'thread-rakhi-friendship-bracelet',
@@ -470,7 +470,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 80,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Thread+Rakhi+Bracelet',
+      'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Vibrant hand-twisted silk thread friendship bracelet adorned with auspicious rudraksha beads and gold-finished spacers. Features an adjustable sliding knot closure designed to fit any wrist comfortably. A heartfelt keepsake celebrating lifelong bonds of kinship and love.',
@@ -490,7 +490,7 @@ const rawProducts: Product[] = [
     },
     badge: 'New',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'kada-brass-oxidised-bangle',
@@ -505,7 +505,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 27,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Kada+Brass+Oxidised+Bangle',
+      'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Rustic antique-finish tribal brass kada embellished with intricate hand-carved floral repoussé motifs. Heavyweight silhouette with an open cuff design that allows mild bending for a customized wrist contour. Perfectly pairs with bohemian tunics, sarees, and kurtas.',
@@ -526,7 +526,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'rose-gold-cz-diamond-bracelet',
@@ -541,8 +541,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 12,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Rose+Gold+CZ+Bracelet',
-      'https://placehold.co/600x600/0f172a/white?text=CZ+Diamond+Sparkle',
+      'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Breath-taking tennis bracelet plated in 18K rose gold and adorned with 48 sparkling AAA cubic zirconia crystals. Each stone is prong-set individually by master craftsmen for unrivaled light refraction that rivals natural diamonds. An unforgettable gift for special evenings and milestones.',
@@ -564,7 +564,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Seller',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'handmade-beaded-boho-bracelet',
@@ -579,7 +579,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 45,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Beaded+Boho+Bracelet',
+      'https://images.unsplash.com/photo-1602751584552-8ba73aad10e1?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Earthy multi-strand beaded wrap bracelet featuring natural howlite, turquoise, and tiger-eye stones strung with durable waxed cords. Stackable design gives the appearance of several layered bracelets in one easy piece. Accented with brass charms and a button toggle clasp.',
@@ -600,7 +600,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'antique-rajasthani-lac-bangle-set',
@@ -615,7 +615,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 20,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Rajasthani+Lac+Bangles',
+      'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Traditional handcrafted lac (shellac) bangles made using ancient Jaipur heating and shaping methods. Studded with micro mirror work, colorful glass seed beads, and golden zari accents. Revered across northern and western India for festive occasions, karwa chauth, and bridal vanity.',
@@ -636,7 +636,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'minimalist-gold-bar-bracelet',
@@ -651,7 +651,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 28,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Minimalist+Gold+Bar+Bracelet',
+      'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Sleek modern geometric bracelet featuring a polished curved gold bar on a delicate cable link chain. Finished in lustrous 18K yellow gold vermeil for an understated luxury aesthetic suitable for boardroom meetings, casual brunches, and fine dining. Can be personalized with custom engraving.',
@@ -672,7 +672,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
 
   // --- Hand Accessories (7 products) ---
@@ -689,8 +689,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 65,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Mehndi+Cone+Set+12pcs',
-      'https://placehold.co/600x600/0f172a/white?text=Dark+Stain+Henna+Art',
+      'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Pack of 12 ready-to-use natural henna cones freshly prepared with pure Sojat Rajasthani henna leaves, eucalyptus, and clove oil. Delivers a rich, dark maroon stain that develops intensely over 24-48 hours. Features pin-thin nozzles that allow intricate bridal designs with effortless flow.',
@@ -712,7 +712,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'nail-art-sticker-sheet',
@@ -727,7 +727,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 90,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Nail+Art+Sticker+Sheet',
+      'https://images.unsplash.com/photo-1604654894610-df63bc536371?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Ultra-thin 3D self-adhesive nail decal sheets boasting over 200 trendy designs including golden foil florals, geometric lines, French tip curves, and celestial stars. Easily adheres over bare nails, gel polish, or acrylics. Creates salon-grade manicures in seconds right at home.',
@@ -747,7 +747,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'womens-driving-gloves-leather',
@@ -762,7 +762,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 24,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Womens+Leather+Driving+Gloves',
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       "Supple sheepskin leather driving gloves designed to offer superior steering grip, sun protection, and effortless touchscreen convenience. Features perforated finger vents for thermal regulation during warm road trips. Accented with an elegant wrist snap closure.",
@@ -783,7 +783,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'manicure-pedicure-kit',
@@ -798,8 +798,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 38,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Manicure+Pedicure+Kit+8pc',
-      'https://placehold.co/600x600/0f172a/white?text=Steel+Grooming+Tools+Case',
+      'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Comprehensive 8-piece manicure and personal grooming set crafted in surgical grade stainless steel with a sleek matte black finish. Includes precision fingernail and toenail clippers, cuticle nippers, slanted tweezers, glass file, and ear pick. Housed in a compact zippered travel case.',
@@ -820,7 +820,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Best Seller',
     featured: true,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'ring-sizer-tool-set',
@@ -835,7 +835,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 75,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Ring+Sizer+Tool+Set',
+      'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Professional ring gauge measuring tool featuring standard Indian and international size rings from sizes 1 to 33. Includes a heavy-duty graduated ring mandrel stick to measure existing bands accurately. Never order the wrong ring size online again.',
@@ -855,7 +855,7 @@ const rawProducts: Product[] = [
     },
     badge: 'New',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'knuckle-ring-statement-set',
@@ -870,8 +870,8 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 33,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Knuckle+Ring+Set+5pcs',
-      'https://placehold.co/600x600/0f172a/white?text=Midi+Rings+On+Hand',
+      'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&auto=format&fit=crop&q=80',
+      'https://images.unsplash.com/photo-1605100804763-247f67b3557e?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Stackable bohemian knuckle and midi ring set comprising 5 coordinated rings with carved sunbursts, chevron arrows, and faux turquoise cabochons. Wear them clustered on a single finger or spread across both hands for an instant festival-ready aesthetic. Designed in a blend of open and closed bands.',
@@ -892,7 +892,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Trending',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
   {
     id: 'hand-warmer-mittens',
@@ -907,7 +907,7 @@ const rawProducts: Product[] = [
     inStock: true,
     stockCount: 19,
     images: [
-      'https://placehold.co/600x600/1e3a5f/white?text=Wool+Hand+Warmer+Mittens',
+      'https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=800&auto=format&fit=crop&q=80',
     ],
     description:
       'Cozy Himalayan wool blend convertible mittens featuring a flip-top hood that transitions from fingerless typing gloves to snug warm mittens in an instant. Lined with ultra-soft thermal microfleece for chilly winter commutes, hill station holidays, or cool office air-conditioning.',
@@ -927,7 +927,7 @@ const rawProducts: Product[] = [
     },
     badge: 'Sale',
     featured: false,
-    isDemo: true,
+    isDemo: false,
   },
 ];
 

@@ -734,7 +734,7 @@ export default function CheckoutPage() {
                             maxLength={10}
                             value={phone}
                             onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                            placeholder="9876543210"
+                            placeholder="9820012345"
                             className="w-full text-xs pl-10 pr-3 py-2 rounded-md border border-[#e5e5e5] bg-white text-[#171717] outline-none focus:border-[#171717] transition-colors"
                           />
                         </div>

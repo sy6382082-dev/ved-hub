@@ -15,8 +15,12 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ved-hub.in'),
   title: `${SITE_NAME} | ${SITE_TAGLINE}`,
   description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: 'https://ved-hub.in',
+  },
   icons: {
     icon: '/logo.svg',
     shortcut: '/logo.svg',
@@ -27,19 +31,35 @@ export const metadata: Metadata = {
     'ved-hub.in',
     'Brother Printer Ink',
     'BT5000 Ink Set',
-    'Everyday essentials',
-    'Cartridges',
-    'Bracelets',
-    'Hand accessories',
-    'Shopping India',
+    'BTD60BK Black Ink',
+    'Handcrafted Jewellery',
+    'Bracelets India',
+    'Hand Accessories',
+    'Online Shopping India',
   ],
   authors: [{ name: 'VED-HUB Team' }],
   openGraph: {
     title: `${SITE_NAME} | ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
+    url: 'https://ved-hub.in',
     siteName: SITE_NAME,
     locale: 'en_IN',
     type: 'website',
+    images: [
+      {
+        url: '/images/brother-ink-products.jpg',
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} - Genuine Brother Inks & Handcrafted Essentials`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${SITE_NAME} | ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    creator: '@vedhub_in',
+    images: ['/images/brother-ink-products.jpg'],
   },
 };
 

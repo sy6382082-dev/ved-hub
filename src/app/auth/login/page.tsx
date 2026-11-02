@@ -240,7 +240,7 @@ function LoginForm() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
                         className="w-full px-3 py-2 bg-transparent text-xs text-[#171717] placeholder:text-[#737373] outline-none font-medium tracking-wide"
-                        placeholder="9876543210"
+                        placeholder="9820012345"
                         autoFocus
                       />
                     </div>

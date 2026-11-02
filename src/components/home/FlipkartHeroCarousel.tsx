@@ -22,6 +22,8 @@ interface Slide {
   priceTag?: string;
   mrpTag?: string;
   productId?: string;
+  cardBadge: string;
+  featureBadge: string;
 }
 
 const SLIDES: Slide[] = [
@@ -41,52 +43,60 @@ const SLIDES: Slide[] = [
     priceTag: '₹1,899',
     mrpTag: '₹2,999',
     productId: 'cmvtfpbxx001811rrt88936l4',
+    cardBadge: '⚡ Brother 4-Bottle Ink Set',
+    featureBadge: '100% Authentic OEM',
   },
   {
     id: 2,
     tabKey: 'deals',
     badge: 'MEGA SAVINGS & TOP DEALS',
     badgeColor: 'bg-rose-600',
-    title: 'Top Deals: Up to 48% Off on OEM Refills & Jewellery',
+    title: 'Top Deals: Up to 38% Off on Genuine Brother Inks',
     subtitle:
-      'Massive price drops across Brother CMYK 4-Pack sets, individual bottles, and artisanal jewellery with fast dispatch.',
+      'Verified OEM price drops on Brother CMYK 4-Pack set and single refill bottles with fast dispatch.',
     ctaText: 'Shop Deals',
-    ctaLink: '/search?q=',
+    ctaLink: '/category/printer-ink',
     bgGradient: 'from-rose-950 via-slate-900 to-indigo-950',
-    image: '/images/brother-ink-products.jpg',
-    accentText: 'Min. 30% - 48% Off • Limited Stocks',
-    priceTag: 'From ₹199',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=800&auto=format&fit=crop&q=80',
+    accentText: 'Up to 38% Off • Genuine OEM',
+    priceTag: 'From ₹499',
     mrpTag: 'Up to ₹2,999',
+    cardBadge: '🔥 OEM Inks & Sets',
+    featureBadge: '100% Genuine Supplies',
   },
   {
     id: 3,
     tabKey: 'budget',
-    badge: 'BUDGET CORNER • UNDER ₹499',
+    badge: 'BUDGET CORNER • FROM ₹349',
     badgeColor: 'bg-teal-600',
-    title: 'Genuine Brother Ink Bottles & Accessories Under ₹499',
+    title: 'Genuine Refill Inks & Handcrafted Essentials from ₹349',
     subtitle:
-      'BT5000 Cyan, Magenta & Yellow bottles at ₹499 each! Premium verified OEM ink at pocket-friendly everyday pricing.',
-    ctaText: 'Explore Under ₹499',
-    ctaLink: '/search?q=',
+      'Brother BT5000 Cyan, Magenta & Yellow bottles at ₹499 each • Epson 003 Black at ₹349 • Artisan hand essentials from ₹199.',
+    ctaText: 'Explore Collection',
+    ctaLink: '/category/printer-ink',
     bgGradient: 'from-teal-950 via-slate-900 to-cyan-950',
-    image: '/images/brother-ink-products.jpg',
-    accentText: 'Starting at ₹349 • Verified OEM',
-    priceTag: 'Under ₹499',
+    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=800&auto=format&fit=crop&q=80',
+    accentText: 'Starting at ₹349 • Verified Quality',
+    priceTag: 'From ₹349',
+    cardBadge: '💡 Affordable Refills',
+    featureBadge: 'Budget Essentials',
   },
   {
     id: 4,
     tabKey: 'bracelets',
     badge: 'HANDMADE ARTISAN COLLECTION',
     badgeColor: 'bg-purple-600',
-    title: 'Kundan Bangles, Leather Cuffs & Healing Crystals',
+    title: 'Kundan Bangles, Brass Kadas & Artisan Bracelets',
     subtitle:
-      'Handcrafted jewellery made with genuine materials. Gold-plated Punjabi kadas, sterling silver charms, and gemstone bands.',
+      'Handcrafted jewellery made with genuine materials. Gold-plated Punjabi kadas, Kundan stones, and sparkling festive accessories.',
     ctaText: 'Explore Jewellery',
     ctaLink: '/category/bracelets',
     bgGradient: 'from-purple-950 via-slate-900 to-indigo-950',
-    image: 'https://placehold.co/800x400/1e3a5f/white?text=Kundan+Gold+Bangles',
-    accentText: 'Festive Offers • Starting ₹199',
+    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
+    accentText: 'Artisan Crafted • Starting ₹199',
     priceTag: 'From ₹199',
+    cardBadge: '✨ Handcrafted Kundan & Gold',
+    featureBadge: 'Artisan Craftsmanship',
   },
 ];
 
@@ -220,7 +230,7 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
                 <div className="hidden md:flex items-center gap-4 text-[11px] font-semibold text-slate-300 pt-0.5">
                   <div className="flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>100% Authentic OEM</span>
+                    <span>{slide.featureBadge}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <Truck className="w-3.5 h-3.5 text-blue-400" />
@@ -262,7 +272,7 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
                     loading="eager"
                   />
                   <div className="absolute bottom-1 left-1 right-1 bg-black/80 backdrop-blur-md text-[7px] sm:text-[9px] text-center font-bold text-amber-300 py-0.5 rounded border border-white/10 truncate">
-                    ⚡ Brother 4-Bottle Ink Set
+                    {slide.cardBadge}
                   </div>
                 </div>
               </div>

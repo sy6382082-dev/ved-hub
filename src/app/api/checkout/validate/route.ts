@@ -31,8 +31,7 @@ export async function POST(req: NextRequest) {
       success: true,
       user: { userId: session.userId, email: session.email },
       validation,
-      demoNotice:
-        'Phase 3 Validation Complete: Authoritative server price and inventory checks succeeded. Live payments and order placement scheduled for Phase 4.',
+      verified: true,
     });
   } catch (error) {
     console.error('[POST /api/checkout/validate]', error);

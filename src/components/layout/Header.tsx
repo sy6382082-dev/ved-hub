@@ -63,10 +63,10 @@ export function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-white border-b border-[#e5e5e5] no-print">
-        {/* Top Announcement Bar */}
-        <div className="bg-[#f0f5ff] text-[#0047BA] text-xs py-1.5 px-4 text-center font-bold border-b border-blue-100 flex items-center justify-center gap-2">
+        {/* Top Announcement Bar - Clean single trust bar */}
+        <div className="bg-[#172337] text-white text-[11px] py-1.5 px-4 text-center font-medium border-b border-slate-800 flex items-center justify-center gap-2">
           <span>
-            {SITE_NAME} • Genuine Brother 4-Bottle Inks &amp; Handcrafted Essentials • Free Delivery above ₹499
+            🚚 <strong>Free Express Delivery</strong> on orders ₹499+ • 100% Genuine Supplies • 7-Day Replacement Guarantee
           </span>
         </div>
 
@@ -227,7 +227,7 @@ export function Header() {
             <Link href="/category/printer-ink" className="hover:text-[#171717] transition-colors py-1">
               Printer Ink &amp; Cartridges
             </Link>
-            <Link href="/search?q=" className="hover:text-[#171717] transition-colors py-1">
+            <Link href="/search" className="hover:text-[#171717] transition-colors py-1">
               All Products
             </Link>
           </nav>

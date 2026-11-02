@@ -26,9 +26,10 @@ interface PageProps {
 
 export default function CategoryPage({ params }: PageProps) {
   const unwrappedParams = use(params);
-  const slug = unwrappedParams.slug;
+  const rawSlug = unwrappedParams.slug;
+  const slug = rawSlug === 'brother-printer-ink' ? 'printer-ink' : rawSlug;
 
-  const currentCategory = categories.find((c) => c.slug === slug);
+  const currentCategory = categories.find((c) => c.slug === slug || c.slug === rawSlug);
 
   // Filter & Sort state
   const [maxPrice, setMaxPrice] = useState<number>(5000);

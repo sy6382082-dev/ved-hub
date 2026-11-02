@@ -17,23 +17,23 @@ const DEALS: DealItem[] = [
   {
     id: '1',
     title: 'Brother Cyan Ink Bottle',
-    tag: 'Min. 38% Off',
+    tag: '38% Off (₹499)',
     tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/brother-ink-products.jpg',
-    link: '/product/brother-bt5000c-cyan',
+    image: 'https://images.unsplash.com/photo-1588850561407-ed78c282e89b?w=600&auto=format&fit=crop&q=80',
+    link: '/product/brother-bt5000c',
   },
   {
     id: '2',
     title: 'Kundan Gold Bangle Set',
-    tag: 'Special offer',
+    tag: '35% Off (₹1,299)',
     tagColor: 'text-[#2874f0] font-bold',
-    image: 'https://placehold.co/800x400/1e3a5f/white?text=Kundan+Gold+Bangles',
+    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=600&auto=format&fit=crop&q=80',
     link: '/product/kundan-gold-plated-bangle-set',
   },
   {
     id: '3',
     title: 'Brother 4-Bottle Set',
-    tag: 'Save ₹1,100 Off',
+    tag: 'Save ₹1,100 (37% Off)',
     tagColor: 'text-[#388e3c] font-bold',
     image: '/images/brother-ink-products.jpg',
     link: '/product/brother-bt5000-set4',
@@ -41,26 +41,26 @@ const DEALS: DealItem[] = [
   {
     id: '4',
     title: 'Bridal Henna Cone Set',
-    tag: 'Min. 50% Off',
+    tag: '50% Off (₹299)',
     tagColor: 'text-[#388e3c] font-bold',
-    image: 'https://placehold.co/800x400/0f172a/white?text=Henna+Cones',
-    link: '/category/hand-accessories',
+    image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600&auto=format&fit=crop&q=80',
+    link: '/product/bridal-henna-cone-set',
   },
   {
     id: '5',
     title: 'Leather Cuff Bracelets',
-    tag: 'Special offer',
+    tag: '38% Off (₹499)',
     tagColor: 'text-[#2874f0] font-bold',
-    image: 'https://placehold.co/800x400/1e3a5f/white?text=Men+Leather+Cuff',
-    link: '/category/bracelets',
+    image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=600&auto=format&fit=crop&q=80',
+    link: '/product/men-braided-leather-cuff-bracelet',
   },
   {
     id: '6',
     title: 'Brother Black Ink Bottle',
-    tag: 'Min. 33% Off',
+    tag: '33% Off (₹599)',
     tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/brother-ink-products.jpg',
-    link: '/product/brother-btd60bk-black',
+    image: 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=600&auto=format&fit=crop&q=80',
+    link: '/product/brother-btd60bk',
   },
 ];
 
@@ -92,10 +92,10 @@ export function FlipkartDealsStrip() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/search?q="
+              href="/category/printer-ink"
               className="text-xs font-bold text-[#2874f0] hover:underline mr-2"
             >
-              View All
+              View All Deals
             </Link>
             <button
               onClick={() => scroll('left')}

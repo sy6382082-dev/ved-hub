@@ -153,16 +153,24 @@ export function ProductCard({ product }: ProductCardProps) {
                 )}
               </div>
 
-              {/* Bank / Coupon Offer Line (Flipkart style) */}
-              <div className="text-[11px] font-semibold text-[#2874f0] mt-0.5 truncate">
-                {formatPrice(bankOfferPrice)} with Bank offer
-              </div>
+              {/* Savings & Special Price tag */}
+              {product.originalPrice > product.price ? (
+                <div className="text-[11px] font-semibold text-[#388e3c] mt-0.5 truncate">
+                  Save {formatPrice(product.originalPrice - product.price)} today
+                </div>
+              ) : (
+                <div className="text-[11px] font-semibold text-[#2874f0] mt-0.5 truncate">
+                  100% Genuine Guaranteed
+                </div>
+              )}
             </div>
 
-            {/* Free Delivery Tag */}
+            {/* Delivery Info */}
             <div className="text-[10px] font-medium text-slate-500 flex items-center justify-between">
-              <span>{product.price >= 499 ? 'Free delivery' : '+₹49 delivery'}</span>
-              <span className="text-amber-600 font-semibold text-[10px]">Value 365</span>
+              <span>{product.price >= 499 ? 'Free Express Delivery' : '+₹49 delivery (Free on ₹499+)'}</span>
+              <span className="text-emerald-700 font-semibold text-[10px] bg-emerald-50 px-1 rounded border border-emerald-200">
+                In Stock
+              </span>
             </div>
 
             {/* Quick Action Button */}

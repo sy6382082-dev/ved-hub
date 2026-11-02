@@ -1,4 +1,5 @@
 import { FAQItem } from '@/types';
+import { CONTACT_PHONE, CONTACT_EMAIL, GRIEVANCE_OFFICER } from '@/lib/constants';
 
 export const faqItems: FAQItem[] = [
   {
@@ -6,83 +7,62 @@ export const faqItems: FAQItem[] = [
     category: 'Shipping',
     question: 'What are the delivery timelines across India?',
     answer:
-      'Standard deliveries typically take 2-4 business days for metro cities (Mumbai, Delhi NCR, Bengaluru, Hyderabad, Chennai, Kolkata, Pune) and 4-7 business days for other regions. In this demo store, orders are simulated.',
+      'Standard deliveries typically take 2-4 business days for metro cities (Mumbai, Delhi NCR, Bengaluru, Hyderabad, Chennai, Kolkata, Pune) and 4-7 business days for other regions across India. All orders are packed in tamper-resistant courier packaging and shipped via trusted logistics partners including BlueDart, Delhivery, and India Post.',
   },
   {
     id: 'faq-2',
     category: 'Shipping',
     question: 'Is shipping free on VED-HUB?',
     answer:
-      'Yes, we offer Free Express Shipping on all orders of ₹499 and above. For orders below ₹499, a nominal flat shipping fee of ₹49 is applied at checkout.',
+      'Yes! We offer Free Express Shipping on all orders of ₹499 and above. For orders below ₹499, a nominal flat shipping fee of ₹49 is applied at checkout to cover courier dispatch costs.',
   },
   {
     id: 'faq-3',
     category: 'Returns',
-    question: 'What is your return and replacement policy?',
+    question: 'What is your 7-day return and replacement policy?',
     answer:
-      'We offer a transparent 7-day return policy. Customers can request a return or replacement within 7 calendar days of receiving their order (counted from the actual delivery date, not the order date). Products must be unused, undamaged, and returned with all original packaging, tags, accessories, and invoice intact. Printer ink bottles must remain factory sealed with holographic security seals untampered. Items received damaged, defective, or incorrectly delivered are eligible for a free replacement or return after verification.',
+      'Every order is backed by our 7-Day Return and Replacement Guarantee. If any product arrives damaged in transit, defective, or mismatching your order, you can initiate a return or free replacement within 7 calendar days of delivery. Ink bottles must be factory-sealed and uninstalled, and jewellery must be in original condition with tags intact.',
   },
   {
     id: 'faq-4',
-    category: 'Returns',
+    category: 'Refunds',
     question: 'How do refunds get processed and what is the timeline?',
     answer:
-      'Refunds are processed only after the returned product is physically received and inspected by our verification team. Once approved, the refund is sent back to your original payment method (via Razorpay for UPI/Cards/Netbanking). Refunds typically reflect within 5 to 7 business days, depending on your bank or payment issuer.',
-  },
-  {
-    id: 'faq-3b',
-    category: 'Returns',
-    question: 'How do I request a return or report a damaged item?',
-    answer:
-      'To request a return within the 7-day window, email support@ved-hub.in or call +91 98765 43210 (Mon - Sat: 9:00 AM - 8:00 PM IST) with your Order ID, description of the issue, and clear photos of the product and outer packaging. Our team will verify your request and arrange the return pickup.',
+      'Once a returned package is collected and verified by our warehouse team, refunds are approved immediately. The amount is automatically refunded back to your original payment method (via Razorpay for UPI, debit/credit cards, and Net Banking). Refunds typically reflect in your bank account within 5 to 7 business days. For Cash on Delivery orders, refunds are credited directly to your verified UPI ID or bank account.',
   },
   {
     id: 'faq-5',
-    category: 'Products',
-    question: 'Are printer ink bottles genuine OEM products?',
+    category: 'Returns',
+    question: 'How do I request a return or replacement?',
     answer:
-      'Yes, all Brother, Epson, Canon, and HP ink bottles catalogued on VED-HUB are 100% original OEM bottles with manufacturer seals and genuine warranty coverage.',
+      `To request a return within the 7-day window, simply navigate to 'My Orders' in your account, email ${CONTACT_EMAIL}, or call our support line at ${CONTACT_PHONE} (Mon - Sat: 9:00 AM - 8:00 PM IST) with your Order Number and photo of the package. Our support team will schedule a doorstep return pickup.`,
   },
   {
     id: 'faq-6',
-    category: 'Products',
-    question: 'How do I care for bracelets and jewellery?',
+    category: 'Authenticity',
+    question: 'Are all Brother printer inks and cartridges 100% genuine OEM?',
     answer:
-      'To preserve finish and luster, avoid direct contact with water, sweat, perfumes, and sanitizers. Store pieces in airtight pouches when not in use.',
+      'Yes, absolutely. We source original Brother consumables (BT5000 Cyan, Magenta, Yellow, and BTD60BK Black) directly with factory tamper-evident security holograms, verified batch numbers, and manufacturer warranty coverage. We do not sell refilled, remanufactured, or counterfeit cartridges.',
   },
   {
     id: 'faq-7',
     category: 'Payments',
-    question: 'What payment options are supported?',
+    question: 'What payment methods does VED-HUB accept?',
     answer:
-      'VED-HUB supports UPI (Google Pay, PhonePe, Paytm), RuPay, Visa, Mastercard, Net Banking, and simulated test checkout in demonstration mode.',
+      'We support all major Indian payment methods secured by Razorpay: UPI (Google Pay, PhonePe, Paytm, BHIM), RuPay, Visa, MasterCard, Net Banking across 50+ Indian banks, and Cash on Delivery (COD) on eligible orders.',
   },
   {
     id: 'faq-8',
-    category: 'Privacy',
-    question: 'How is customer personal information handled?',
+    category: 'Invoicing & Tax',
+    question: 'Are prices inclusive of GST? Can I download a Tax Invoice?',
     answer:
-      'We adhere to the Digital Personal Data Protection principles. Customer data is encrypted and never sold or shared with unauthorised third parties.',
+      'Yes! All prices listed on VED-HUB are inclusive of 18% Goods and Services Tax (GST). Immediately after placing your order, an official GST Tax Invoice is available for 1-click PDF download on your Order Confirmation screen and under your Account Orders page. A copy is also emailed from support@ved-hub.in.',
   },
   {
     id: 'faq-9',
-    category: 'Contact',
-    question: 'How can I get in touch with customer support?',
+    category: 'Support',
+    question: 'Who do I contact for customer grievances or escalation?',
     answer:
-      'Our customer care team is available Monday to Saturday, 9:00 AM to 8:00 PM IST via email at support@ved-hub.in, via phone at +91 98765 43210, or through our contact form.',
-  },
-  {
-    id: 'faq-10',
-    category: 'Terms',
-    question: 'Are taxes included in the displayed product prices?',
-    answer:
-      'All product prices displayed on VED-HUB are inclusive of applicable Goods and Services Tax (GST). A clear tax breakdown is also shown in the order summary.',
-  },
-  {
-    id: 'faq-11',
-    category: 'Demo Store',
-    question: 'Why is there a demo notice on VED-HUB?',
-    answer:
-      'VED-HUB is currently showcasing this functional demonstration store. Catalog items, inventory counts, and checkout operations simulate a complete end-to-end shopping experience.',
+      `For any unresolved order queries or statutory compliance concerns under the Consumer Protection (E-Commerce) Rules 2020, you may contact our designated Grievance Officer: ${GRIEVANCE_OFFICER.name} (${GRIEVANCE_OFFICER.designation}) via email at ${GRIEVANCE_OFFICER.email} or by post at our registered office in Mumbai. All grievances receive formal acknowledgement within 48 hours.`,
   },
 ];

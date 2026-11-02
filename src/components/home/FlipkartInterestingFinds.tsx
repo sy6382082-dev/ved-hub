@@ -20,9 +20,14 @@ export function FlipkartInterestingFinds({ products }: FlipkartInterestingFindsP
     }
   };
 
-  // Filter or take featured/high-discount items
+  // Curated festive discoveries (deduplicating items already in the hero banner)
   const interestingItems = products
-    .filter((p) => p.discount >= 25 || p.badge === 'Trending' || p.isBundle)
+    .filter(
+      (p) =>
+        p.id !== 'brother-bt5000-set4' &&
+        p.slug !== 'brother-bt5000-set4' &&
+        (p.discount >= 25 || p.badge === 'Trending' || p.category === 'bracelets')
+    )
     .slice(0, 8);
 
   if (interestingItems.length === 0) return null;
@@ -56,7 +61,7 @@ export function FlipkartInterestingFinds({ products }: FlipkartInterestingFindsP
 
             <div className="flex items-center gap-2 z-10">
               <Link
-                href="/search?q="
+                href="/search"
                 className="text-xs font-bold bg-white text-orange-700 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition-colors shadow-xs"
               >
                 View All

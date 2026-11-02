@@ -23,6 +23,10 @@ import {
   CONTACT_EMAIL,
   CONTACT_HOURS,
   ADDRESS,
+  COMPANY_NAME,
+  CIN_NUMBER,
+  GSTIN_NUMBER,
+  GRIEVANCE_OFFICER,
 } from '@/lib/constants';
 import { Button } from '@/components/ui/Button';
 
@@ -221,7 +225,7 @@ export default function ContactPage() {
                       <input
                         id="phone"
                         type="tel"
-                        placeholder="e.g. 9876543210"
+                        placeholder="e.g. 7977428591"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         className="w-full px-3 py-2 text-xs rounded-lg border border-[#e5e5e5] bg-white text-[#171717] outline-none focus:border-[#171717] transition-colors font-mono"
@@ -335,6 +339,26 @@ export default function ContactPage() {
                     <div className="text-[11px] text-[#737373]">Learn how we protect your personal information</div>
                   </div>
                 </Link>
+              </div>
+            </div>
+
+            {/* Statutory Grievance Redressal Card under E-Commerce Rules 2020 */}
+            <div id="grievance" className="p-5 rounded-2xl border border-slate-300 bg-slate-50 space-y-2 text-xs text-slate-800">
+              <div className="font-bold uppercase tracking-wider text-slate-900 text-[11px] flex items-center gap-1.5">
+                <span>Statutory Grievance Redressal</span>
+              </div>
+              <p className="text-[11px] text-slate-600 leading-relaxed">
+                In compliance with the Consumer Protection (E-Commerce) Rules, 2020:
+              </p>
+              <div className="pt-1 text-[11px] space-y-1 text-slate-700">
+                <p><strong>Officer:</strong> {GRIEVANCE_OFFICER.name}</p>
+                <p><strong>Designation:</strong> {GRIEVANCE_OFFICER.designation}</p>
+                <p><strong>Email:</strong> <a href={`mailto:${GRIEVANCE_OFFICER.email}`} className="text-blue-600 underline font-medium">{GRIEVANCE_OFFICER.email}</a></p>
+                <p><strong>Helpline:</strong> {GRIEVANCE_OFFICER.phone}</p>
+                <p><strong>Address:</strong> {GRIEVANCE_OFFICER.address}</p>
+                <p className="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
+                  {GRIEVANCE_OFFICER.ackTime} • {GRIEVANCE_OFFICER.resolutionTime}
+                </p>
               </div>
             </div>
 
