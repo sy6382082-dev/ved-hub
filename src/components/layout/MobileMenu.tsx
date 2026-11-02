@@ -174,7 +174,7 @@ export function MobileMenu({
 
             {/* 4. Account */}
             <Link
-              href={user ? '/account' : '/auth/login'}
+              href={user ? '/account' : '/auth/login?redirect=/account'}
               onClick={onClose}
               className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
                 isAccountActive
@@ -188,7 +188,7 @@ export function MobileMenu({
 
             {/* 5. Settings */}
             <Link
-              href="/account/settings"
+              href={user ? '/account/settings' : '/auth/login?redirect=/account/settings'}
               onClick={onClose}
               className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
                 isSettingsActive
@@ -269,7 +269,7 @@ export function MobileMenu({
             </div>
           ) : (
             <Link
-              href="/auth/login"
+              href="/auth/login?redirect=/account"
               onClick={onClose}
               className="block w-full py-2.5 text-center rounded-xl bg-[#2874f0] hover:bg-[#1264e8] text-white text-xs font-bold shadow-xs transition-colors"
             >

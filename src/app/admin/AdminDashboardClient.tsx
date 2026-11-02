@@ -234,6 +234,8 @@ export default function AdminDashboardClient({
   const [formDescription, setFormDescription] = useState('');
   const [formFeatures, setFormFeatures] = useState<string>('');
   const [formImageUrl, setFormImageUrl] = useState('');
+  const [formImages, setFormImages] = useState<string[]>([]);
+  const [newImageUrl, setNewImageUrl] = useState('');
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -519,6 +521,8 @@ export default function AdminDashboardClient({
     setFormDescription('');
     setFormFeatures('');
     setFormImageUrl('');
+    setFormImages([]);
+    setNewImageUrl('');
     setFormError('');
     setEditModalOpen(true);
   };
@@ -566,53 +570,112 @@ export default function AdminDashboardClient({
           }
         })()
       : [];
-    setFormImageUrl(imagesList[0] || '');
+    const validImages = imagesList.filter(Boolean);
+    setFormImages(validImages);
+    setFormImageUrl(validImages[0] || '');
+    setNewImageUrl('');
 
     setFormError('');
     setEditModalOpen(true);
   };
 
-  // Handle Image Upload
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  // Handle Image Upload (Multiple photos support)
+  const handleMultipleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-    if (!allowedTypes.includes(file.type)) {
-      setFormError('Invalid file type. Only JPG, PNG, and WebP are allowed.');
-      return;
-    }
-
-    if (file.size > 4 * 1024 * 1024) {
-      setFormError('File size too large. Max 4MB allowed.');
-      return;
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+    for (const f of files) {
+      if (!allowedTypes.includes(f.type)) {
+        setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, or WebP.`);
+        return;
+      }
+      if (f.size > 5 * 1024 * 1024) {
+        setFormError(`"${f.name}" exceeds the 5MB size limit.`);
+        return;
+      }
     }
 
     setIsUploading(true);
     setFormError('');
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
+      const uploadPromises = files.map(async (file) => {
+        const formData = new FormData();
+        formData.append('file', file);
 
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formData,
+        const res = await fetch('/api/admin/upload', {
+          method: 'POST',
+          body: formData,
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || `Failed to upload ${file.name}`);
+        }
+        return data.url as string;
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to upload image');
-      }
-
-      setFormImageUrl(data.url);
-      showToast('success', 'Image uploaded successfully!');
+      const uploadedUrls = await Promise.all(uploadPromises);
+      setFormImages((prev) => {
+        const next = [...prev, ...uploadedUrls];
+        if (!formImageUrl && next.length > 0) {
+          setFormImageUrl(next[0]);
+        }
+        return next;
+      });
+      showToast(
+        'success',
+        `${uploadedUrls.length} ${uploadedUrls.length === 1 ? 'image' : 'images'} uploaded successfully!`
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Upload failed';
       setFormError(msg);
     } finally {
       setIsUploading(false);
+      e.target.value = '';
     }
+  };
+
+  const handleAddImageUrl = () => {
+    const trimmed = newImageUrl.trim();
+    if (!trimmed) return;
+    if (
+      !trimmed.startsWith('http://') &&
+      !trimmed.startsWith('https://') &&
+      !trimmed.startsWith('/')
+    ) {
+      setFormError('Image URL should start with http://, https://, or /');
+      return;
+    }
+    setFormImages((prev) => {
+      const next = [...prev, trimmed];
+      if (!formImageUrl) setFormImageUrl(trimmed);
+      return next;
+    });
+    setNewImageUrl('');
+    setFormError('');
+  };
+
+  const handleRemoveImage = (indexToRemove: number) => {
+    setFormImages((prev) => {
+      const updated = prev.filter((_, idx) => idx !== indexToRemove);
+      if (formImageUrl === prev[indexToRemove]) {
+        setFormImageUrl(updated[0] || '');
+      }
+      return updated;
+    });
+  };
+
+  const handleMakeMainImage = (index: number) => {
+    setFormImages((prev) => {
+      if (index <= 0 || index >= prev.length) return prev;
+      const target = prev[index];
+      const rest = prev.filter((_, idx) => idx !== index);
+      const reordered = [target, ...rest];
+      setFormImageUrl(target);
+      return reordered;
+    });
   };
 
   // Save (Create or Update) Product
@@ -635,9 +698,13 @@ export default function AdminDashboardClient({
       .map((f) => f.trim())
       .filter(Boolean);
 
-    const imagesList = formImageUrl.trim()
-      ? [formImageUrl.trim()]
-      : ['/images/brother-ink-products.jpg'];
+    const finalImages = formImages.filter(Boolean);
+    if (finalImages.length === 0 && formImageUrl.trim()) {
+      finalImages.push(formImageUrl.trim());
+    }
+    if (finalImages.length === 0) {
+      finalImages.push('/images/brother-ink-products.jpg');
+    }
 
     setIsSaving(true);
 
@@ -656,7 +723,7 @@ export default function AdminDashboardClient({
         featured: formFeatured,
         description: formDescription.trim(),
         features: featuresList,
-        images: imagesList,
+        images: finalImages,
       };
 
       const url = isEditingNew
@@ -2100,34 +2167,117 @@ export default function AdminDashboardClient({
                 </div>
               </div>
 
-              <div>
-                <label className="block font-bold text-slate-700 mb-1">
-                  Product Image
-                </label>
-                <div className="flex items-center gap-3">
-                  <input
-                    type="text"
-                    value={formImageUrl}
-                    onChange={(e) => setFormImageUrl(e.target.value)}
-                    placeholder="https://... or /images/product.jpg"
-                    className="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 outline-none font-mono text-[11px]"
-                  />
-                  <label className="px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer font-semibold flex items-center gap-1.5 shrink-0">
+              {/* Product Photos (Multiple photos manager) */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="block font-bold text-slate-700">
+                    Product Photos ({formImages.length})
+                  </label>
+                  <span className="text-[11px] text-slate-500 font-medium">
+                    First photo is used as main catalog cover
+                  </span>
+                </div>
+
+                {/* Upload or Add URL controls */}
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <div className="flex-1 flex items-center gap-1.5">
+                    <input
+                      type="text"
+                      value={newImageUrl}
+                      onChange={(e) => setNewImageUrl(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddImageUrl();
+                        }
+                      }}
+                      placeholder="Paste image URL (https://... or /images/...)"
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 outline-none font-mono text-[11px]"
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={handleAddImageUrl}
+                      disabled={!newImageUrl.trim()}
+                      className="h-9 px-3 text-xs font-bold"
+                    >
+                      <Plus className="w-3.5 h-3.5 mr-1" />
+                      Add URL
+                    </Button>
+                  </div>
+
+                  <label className="h-9 px-3.5 rounded-xl border border-blue-600 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-colors shadow-xs">
                     {isUploading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Upload className="w-3.5 h-3.5" />
                     )}
-                    <span>Upload</span>
+                    <span>{isUploading ? 'Uploading...' : 'Upload Photos (Multiple)'}</span>
                     <input
                       type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleFileUpload}
+                      accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                      multiple
+                      onChange={handleMultipleFileUpload}
                       className="hidden"
                       disabled={isUploading}
                     />
                   </label>
                 </div>
+
+                {/* Gallery Grid */}
+                {formImages.length > 0 ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                    {formImages.map((imgUrl, index) => (
+                      <div
+                        key={`${imgUrl}-${index}`}
+                        className="relative group rounded-lg overflow-hidden border border-slate-200 bg-white aspect-square flex items-center justify-center shadow-xs"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgUrl}
+                          alt={`Product photo ${index + 1}`}
+                          className="w-full h-full object-contain p-1"
+                        />
+
+                        {/* Main Cover Badge */}
+                        {index === 0 ? (
+                          <span className="absolute top-1 left-1 bg-blue-600 text-white text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded shadow-xs">
+                            Cover / Main
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleMakeMainImage(index)}
+                            title="Set as main cover photo"
+                            className="absolute top-1 left-1 bg-slate-800/80 hover:bg-blue-600 text-white text-[9px] font-bold px-1.5 py-0.5 rounded opacity-0 group-hover:opacity-100 transition-opacity"
+                          >
+                            Make Main
+                          </button>
+                        )}
+
+                        {/* Remove Image Button */}
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveImage(index)}
+                          title="Remove image"
+                          className="absolute top-1 right-1 bg-rose-600 text-white p-1 rounded-full opacity-80 hover:opacity-100 hover:scale-110 transition-all shadow-xs"
+                        >
+                          <X className="w-3 h-3" />
+                        </button>
+
+                        {/* Order indicator */}
+                        <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] font-semibold px-1.5 rounded">
+                          #{index + 1}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-500 bg-slate-50/50">
+                    No photos added yet. Upload files from your computer or paste an image URL.
+                  </div>
+                )}
               </div>
 
               <div>

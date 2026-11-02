@@ -192,7 +192,7 @@ export function Header() {
                   </>
                 ) : (
                   <Link
-                    href="/auth/login"
+                    href="/auth/login?redirect=/account"
                     className="flex items-center gap-1.5 h-9 px-3 rounded-md text-[#171717] hover:bg-[#f5f5f5] transition-colors text-xs font-medium border border-[#e5e5e5]"
                   >
                     <User className="w-4 h-4" />

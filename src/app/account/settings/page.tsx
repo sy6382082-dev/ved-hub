@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/ui/Toast';
-import { Eye, EyeOff, Lock, ArrowLeft, Shield, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Lock, ArrowLeft, Shield, Trash2, Loader2, UserCheck } from 'lucide-react';
 import { SITE_NAME, CONTACT_EMAIL } from '@/lib/constants';
 
 export default function SettingsPage() {
-  const { user } = useAuth();
+  const { user, isLoading } = useAuth();
+  const router = useRouter();
   const { showToast } = useToast();
 
   const [currentPw, setCurrentPw] = useState('');
@@ -20,10 +22,39 @@ export default function SettingsPage() {
   const [isPending, setIsPending] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
 
-  if (!user) {
+  useEffect(() => {
+    if (!isLoading && !user) {
+      router.replace('/auth/login?redirect=/account/settings');
+    }
+  }, [isLoading, user, router]);
+
+  if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-white">
-        <p className="text-sm text-neutral-500">Loading...</p>
+        <div className="flex items-center gap-2 text-xs text-slate-500">
+          <Loader2 className="w-4 h-4 animate-spin text-[#2874f0]" />
+          <span>Loading settings...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-white p-4">
+        <div className="text-center max-w-sm p-6 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+          <Lock className="w-8 h-8 text-slate-400 mx-auto" />
+          <h2 className="text-base font-bold text-slate-900">Sign in to Access Settings</h2>
+          <p className="text-xs text-slate-500">
+            Please sign in to your {SITE_NAME} account to manage password and security settings.
+          </p>
+          <Link
+            href="/auth/login?redirect=/account/settings"
+            className="inline-block px-4 py-2 bg-[#2874f0] text-white font-bold text-xs rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Sign In to Account
+          </Link>
+        </div>
       </div>
     );
   }

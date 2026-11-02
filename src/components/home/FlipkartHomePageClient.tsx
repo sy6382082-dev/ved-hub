@@ -12,6 +12,7 @@ import {
 import { FlipkartCategoryStrip } from './FlipkartCategoryStrip';
 import { FlipkartHeroCarousel } from './FlipkartHeroCarousel';
 import { FlipkartDealsStrip } from './FlipkartDealsStrip';
+import { BrotherBrandAdBanner } from './BrotherBrandAdBanner';
 import { FlipkartInterestingFinds } from './FlipkartInterestingFinds';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { FAQSection } from './FAQSection';
@@ -125,6 +126,9 @@ export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClie
 
       {/* 4. Flipkart "Interesting Finds" Festive Section */}
       <FlipkartInterestingFinds products={initialProducts} />
+
+      {/* 4.5 Official Brother Brand Advertisement Banner */}
+      <BrotherBrandAdBanner />
 
       {/* 5. Main Catalog Grid (Responsive to Active Tab) */}
       <section ref={catalogRef} className="py-8 sm:py-12 bg-white border-b border-slate-200 scroll-mt-28">

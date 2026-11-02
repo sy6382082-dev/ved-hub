@@ -142,7 +142,7 @@ export function LeftSidebar() {
 
           {/* 4. Account */}
           <Link
-            href={user ? '/account' : '/auth/login'}
+            href={user ? '/account' : '/auth/login?redirect=/account'}
             className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
               isAccountActive
                 ? 'bg-[#2874f0] text-white font-bold shadow-sm'
@@ -155,7 +155,7 @@ export function LeftSidebar() {
 
           {/* 5. Settings */}
           <Link
-            href="/account/settings"
+            href={user ? '/account/settings' : '/auth/login?redirect=/account/settings'}
             className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
               isSettingsActive
                 ? 'bg-[#2874f0] text-white font-bold shadow-sm'
@@ -233,7 +233,7 @@ export function LeftSidebar() {
           </div>
         ) : (
           <Link
-            href="/auth/login"
+            href="/auth/login?redirect=/account"
             className="block w-full py-2.5 text-center rounded-xl bg-[#2874f0] hover:bg-[#1264e8] text-white text-xs font-bold shadow-xs transition-colors"
           >
             Login to VED-HUB

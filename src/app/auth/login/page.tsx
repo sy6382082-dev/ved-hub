@@ -21,7 +21,7 @@ import { SITE_NAME } from '@/lib/constants';
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get('redirect') ?? '/';
+  const redirect = searchParams.get('redirect') ?? '/account';
   const { login } = useAuth();
 
   // Tab mode: 'phone' or 'email'
@@ -63,7 +63,7 @@ function LoginForm() {
     const result = await login(email.trim(), password);
     setIsLoading(false);
     if (result.success) {
-      const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/';
+      const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/account';
       window.location.href = targetUrl;
     } else {
       setError(result.error ?? 'Login failed. Please verify credentials.');
@@ -137,7 +137,7 @@ function LoginForm() {
 
       setSuccessMsg('Mobile verified! Redirecting…');
       setTimeout(() => {
-        const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/';
+        const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/account';
         window.location.href = targetUrl;
       }, 500);
     } catch (err: unknown) {
