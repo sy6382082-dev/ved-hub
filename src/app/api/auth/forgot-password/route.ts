@@ -6,18 +6,18 @@ import { sendPasswordResetEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for') ?? 'unknown';
-    const { allowed } = checkRateLimit(`forgot:${ip}`, 3, 60 * 60 * 1000);
+    const body = (await req.json()) as Record<string, string>;
+    const emailErr = validateEmail(body.email);
+    if (emailErr) return NextResponse.json({ error: emailErr }, { status: 400 });
+
+    const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'unknown';
+    const { allowed } = checkRateLimit(`forgot:${ip}`, 10, 15 * 60 * 1000);
     if (!allowed) {
       return NextResponse.json(
-        { error: 'Too many requests. Please try again in an hour.' },
+        { error: 'Too many requests. Please try again in 15 minutes.' },
         { status: 429 },
       );
     }
-
-    const body = await req.json() as Record<string, string>;
-    const emailErr = validateEmail(body.email);
-    if (emailErr) return NextResponse.json({ error: emailErr }, { status: 400 });
 
     const user = await prisma.user.findUnique({
       where: { email: body.email.toLowerCase().trim() },

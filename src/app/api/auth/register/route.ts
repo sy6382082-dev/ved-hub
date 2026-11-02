@@ -7,15 +7,6 @@ import { checkRateLimit } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'unknown';
-    const { allowed } = checkRateLimit(`register:${ip}`, 10, 60 * 60 * 1000);
-    if (!allowed) {
-      return NextResponse.json(
-        { error: 'Too many registration attempts. Please try again later.' },
-        { status: 429 },
-      );
-    }
-
     const body = (await req.json()) as Record<string, string>;
     const { email, password, phone, firstName, lastName } = body;
 
@@ -28,6 +19,15 @@ export async function POST(req: NextRequest) {
     if (phone) {
       const phoneErr = validatePhone(phone);
       if (phoneErr) return NextResponse.json({ error: phoneErr }, { status: 400 });
+    }
+
+    const ip = req.headers.get('x-forwarded-for') ?? req.headers.get('x-real-ip') ?? 'unknown';
+    const { allowed } = checkRateLimit(`register:${ip}`, 25, 15 * 60 * 1000);
+    if (!allowed) {
+      return NextResponse.json(
+        { error: 'Too many registration attempts. Please try again later.' },
+        { status: 429 },
+      );
     }
 
     const existing = await prisma.user.findUnique({

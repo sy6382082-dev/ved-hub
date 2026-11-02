@@ -73,7 +73,8 @@ function RegisterForm() {
     });
     setIsLoading(false);
     if (result.success) {
-      router.push(redirect);
+      const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/account';
+      window.location.href = targetUrl;
     } else {
       setError(result.error ?? 'Registration failed. Please try again.');
     }

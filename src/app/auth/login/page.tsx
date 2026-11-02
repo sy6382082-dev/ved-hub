@@ -63,7 +63,8 @@ function LoginForm() {
     const result = await login(email.trim(), password);
     setIsLoading(false);
     if (result.success) {
-      window.location.href = '/';
+      const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/';
+      window.location.href = targetUrl;
     } else {
       setError(result.error ?? 'Login failed. Please verify credentials.');
     }
@@ -136,7 +137,8 @@ function LoginForm() {
 
       setSuccessMsg('Mobile verified! Redirecting…');
       setTimeout(() => {
-        window.location.href = '/';
+        const targetUrl = redirect && redirect.startsWith('/') ? redirect : '/';
+        window.location.href = targetUrl;
       }, 500);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'OTP verification failed.');
