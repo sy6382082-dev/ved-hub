@@ -84,8 +84,8 @@ export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClie
       default:
         // 'For You': Show all, with Brother 4-Bottle Set at the very front
         return [...initialProducts].sort((a, b) => {
-          if (a.isBundle) return -1;
-          if (b.isBundle) return 1;
+          if (a.id.includes('brother') || a.slug?.includes('brother')) return -1;
+          if (b.id.includes('brother') || b.slug?.includes('brother')) return 1;
           return 0;
         });
     }

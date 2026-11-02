@@ -44,6 +44,48 @@
       transform: translateX(0);
     }
   }
+
+  @keyframes pageEnter {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes floatBadge {
+    0% {
+      opacity: 1;
+      transform: translateY(0) scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-18px) scale(1.1);
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-32px) scale(0.9);
+    }
+  }
+}
+
+.animate-page-enter {
+  animation: pageEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-float-badge {
+  animation: floatBadge 0.85s ease-out forwards;
+}
+
+.product-card-motion {
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+}
+
+.product-card-motion:hover {
+  transform: translateY(-4px);
 }
 
 :root {

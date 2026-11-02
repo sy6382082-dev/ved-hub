@@ -27,6 +27,7 @@ import {
   KeyRound,
   Mail,
   Phone,
+  FolderPlus,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -161,6 +162,16 @@ export default function AdminDashboardClient({
   }, []);
 
   const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'team'>('products');
+
+  // Categories dynamic state
+  const [categoriesList, setCategoriesList] = useState(categories);
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false);
+  const [newCatName, setNewCatName] = useState('');
+  const [newCatSlug, setNewCatSlug] = useState('');
+  const [newCatDescription, setNewCatDescription] = useState('');
+  const [newCatIcon, setNewCatIcon] = useState('📦');
+  const [isCreatingCategory, setIsCreatingCategory] = useState(false);
+  const [categoryError, setCategoryError] = useState('');
 
   // Products state
   const [products, setProducts] = useState<AdminProduct[]>(initialProducts);
@@ -349,6 +360,46 @@ export default function AdminDashboardClient({
       showToast('error', err instanceof Error ? err.message : 'Failed to remove admin');
     } finally {
       setIsDeletingAdmin(false);
+    }
+  };
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCatName.trim()) {
+      setCategoryError('Category name is required');
+      return;
+    }
+    setIsCreatingCategory(true);
+    setCategoryError('');
+    try {
+      const res = await fetch('/api/admin/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: newCatName.trim(),
+          slug: newCatSlug.trim() || undefined,
+          description: newCatDescription.trim() || undefined,
+          icon: newCatIcon.trim() || '📦',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setCategoryError(data.error || 'Failed to create category');
+        setIsCreatingCategory(false);
+        return;
+      }
+      setCategoriesList((prev) => [...prev, data.category]);
+      setFormCategoryId(data.category.id);
+      showToast('success', `Category "${data.category.name}" created successfully!`);
+      setCategoryModalOpen(false);
+      setNewCatName('');
+      setNewCatSlug('');
+      setNewCatDescription('');
+      setNewCatIcon('📦');
+    } catch (err: unknown) {
+      setCategoryError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setIsCreatingCategory(false);
     }
   };
 
@@ -744,15 +795,29 @@ export default function AdminDashboardClient({
               <ArrowUpRight className="w-3.5 h-3.5" />
             </Link>
             {activeTab === 'products' && (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={handleOpenCreate}
-                className="font-bold flex items-center gap-1.5 shadow-sm text-xs bg-black text-white hover:bg-neutral-800"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Add Product</span>
-              </Button>
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setCategoryError('');
+                    setCategoryModalOpen(true);
+                  }}
+                  className="font-bold flex items-center gap-1.5 shadow-sm text-xs border-neutral-300 bg-white text-neutral-800 hover:bg-neutral-50"
+                >
+                  <FolderPlus className="w-3.5 h-3.5 text-neutral-600" />
+                  <span>+ New Category</span>
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={handleOpenCreate}
+                  className="font-bold flex items-center gap-1.5 shadow-sm text-xs bg-black text-white hover:bg-neutral-800"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Add Product</span>
+                </Button>
+              </>
             )}
             {activeTab === 'team' && (
               <Button
@@ -873,7 +938,7 @@ export default function AdminDashboardClient({
                     className="px-3 py-2 text-xs font-medium rounded-xl bg-slate-50 border border-slate-200 text-slate-700 outline-none"
                   >
                     <option value="all">All Categories</option>
-                    {categories.map((c) => (
+                    {categoriesList.map((c) => (
                       <option key={c.id} value={c.slug}>
                         {c.name}
                       </option>
@@ -1933,15 +1998,26 @@ export default function AdminDashboardClient({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-700 mb-1">
-                    Category *
-                  </label>
+                  <div className="flex items-center justify-between mb-1">
+                    <label className="block font-bold text-slate-700">Category *</label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCategoryError('');
+                        setCategoryModalOpen(true);
+                      }}
+                      className="text-[11px] font-bold text-blue-600 hover:underline inline-flex items-center gap-1"
+                    >
+                      <FolderPlus className="w-3 h-3" />
+                      <span>+ New Category</span>
+                    </button>
+                  </div>
                   <select
                     value={formCategoryId}
                     onChange={(e) => setFormCategoryId(e.target.value)}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 outline-none"
                   >
-                    {categories.map((c) => (
+                    {categoriesList.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name}
                       </option>
@@ -2314,6 +2390,120 @@ export default function AdminDashboardClient({
                 <span>Confirm Revoke</span>
               </Button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {/* CREATE NEW CATEGORY MODAL */}
+      {/* ═════════════════════════════════════════════════════════════════════ */}
+      {categoryModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-slate-200 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                  <FolderPlus className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-slate-900">Add New Category</h3>
+                  <p className="text-[11px] text-slate-500">Create a department or catalog collection</p>
+                </div>
+              </div>
+              <button
+                onClick={() => setCategoryModalOpen(false)}
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {categoryError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{categoryError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleCreateCategory} className="space-y-4 text-xs">
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Category Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Laser Toners, Paper Reams, Stationery"
+                  value={newCatName}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setNewCatName(val);
+                    if (!newCatSlug || newCatSlug === newCatName.toLowerCase().replace(/[^a-z0-9]+/g, '-')) {
+                      setNewCatSlug(val.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''));
+                    }
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/40"
+                  autoFocus
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-slate-700 mb-1">
+                  Category URL Slug
+                </label>
+                <input
+                  type="text"
+                  placeholder="e.g. laser-toners"
+                  value={newCatSlug}
+                  onChange={(e) => setNewCatSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'))}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-mono outline-none focus:ring-2 focus:ring-blue-500/40"
+                />
+                <p className="text-[10px] text-slate-400 mt-1">Live URL will be: /category/{newCatSlug || 'your-slug'}</p>
+              </div>
+
+              <div className="grid grid-cols-4 gap-3">
+                <div className="col-span-1">
+                  <label className="block font-bold text-slate-700 mb-1">Icon</label>
+                  <input
+                    type="text"
+                    maxLength={4}
+                    value={newCatIcon}
+                    onChange={(e) => setNewCatIcon(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 text-center text-lg outline-none"
+                  />
+                </div>
+                <div className="col-span-3">
+                  <label className="block font-bold text-slate-700 mb-1">Description</label>
+                  <input
+                    type="text"
+                    placeholder="Short description for banner"
+                    value={newCatDescription}
+                    onChange={(e) => setNewCatDescription(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 outline-none focus:ring-2 focus:ring-blue-500/40"
+                  />
+                </div>
+              </div>
+
+              <div className="flex gap-3 pt-3 border-t border-slate-100">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 text-xs"
+                  onClick={() => setCategoryModalOpen(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={isCreatingCategory}
+                  className="flex-1 text-xs font-bold flex items-center justify-center gap-1.5 bg-black text-white hover:bg-neutral-800"
+                >
+                  {isCreatingCategory && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>Save Category</span>
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

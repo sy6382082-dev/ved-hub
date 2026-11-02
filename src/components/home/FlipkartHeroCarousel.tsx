@@ -38,7 +38,7 @@ const SLIDES: Slide[] = [
     ctaText: 'Buy 4-Bottle Set',
     ctaLink: '/product/brother-bt5000-set4',
     bgGradient: 'from-[#00225e] via-[#0047BA] to-slate-950',
-    image: '/images/brother-ink-products.jpg',
+    image: '/images/products/brother-bt5000/brother-bt5000-main.jpg',
     accentText: 'Save ₹1,100 (37% Off) • Free Delivery',
     priceTag: '₹1,899',
     mrpTag: '₹2,999',

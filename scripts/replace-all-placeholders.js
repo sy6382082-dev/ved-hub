@@ -85,3 +85,4 @@ for (const { target, replacement } of REPLACEMENTS) {
 
 fs.writeFileSync(filePath, content, 'utf8');
 console.log('✅ Replaced all remaining placehold.co images in products.ts');
+

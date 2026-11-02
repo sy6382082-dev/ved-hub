@@ -17,6 +17,7 @@ import {
   Loader2,
   Sparkles,
   Info,
+  Star,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
@@ -26,6 +27,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { ProductReviewsTab } from '@/components/product/ProductReviewsTab';
 import type { Product } from '@/types';
 
 interface PageProps {
@@ -48,6 +50,7 @@ export default function ProductDetailPage({ params }: PageProps) {
   const [quantity, setQuantity] = useState(1);
   const [selectedImage, setSelectedImage] = useState(0);
   const [specsExpanded, setSpecsExpanded] = useState(true);
+  const [activeDetailTab, setActiveDetailTab] = useState<'overview' | 'specifications' | 'reviews'>('overview');
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [inWishlist, setInWishlist] = useState(false);
 
@@ -259,11 +262,23 @@ export default function ProductDetailPage({ params }: PageProps) {
                 {product.name}
               </h1>
 
-              {/* SKU & Brand */}
-              <div className="flex items-center gap-3 mt-2 text-xs text-[#737373]">
-                {product.sku && <span>SKU: {product.sku}</span>}
-                {product.sku && <span>•</span>}
-                <span>Genuine Verified Item</span>
+              {/* Rating + Reviews Jump */}
+              <div className="flex items-center gap-3 mt-2 text-xs">
+                <button
+                  type="button"
+                  onClick={() => setActiveDetailTab('reviews')}
+                  className="flex items-center gap-1.5 hover:underline cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-0.5 bg-[#388e3c] text-white text-[11px] font-bold px-1.5 py-0.5 rounded">
+                    <span>{(product.rating || 4.8).toFixed(1)}</span>
+                    <Star className="w-2.5 h-2.5 fill-current" />
+                  </span>
+                  <span className="text-[#2874f0] font-semibold text-xs">
+                    {(product.reviewCount || 318).toLocaleString()} Ratings &amp; Reviews
+                  </span>
+                </button>
+                <span className="text-[#737373]">•</span>
+                {product.sku && <span className="text-[#737373]">SKU: {product.sku}</span>}
               </div>
             </div>
 
@@ -476,80 +491,127 @@ export default function ProductDetailPage({ params }: PageProps) {
           </div>
         </div>
 
-        {/* In-Depth Product Overview & Authenticity Details */}
-        <div className="mt-10 bg-white rounded-xl border border-[#e5e5e5] p-6 sm:p-8 space-y-6">
-          <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e5e5]">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
-              <Info className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-[#171717]">
-                Product Details &amp; Genuine Brand Assurance
-              </h2>
-              <p className="text-[11px] text-[#737373]">
-                Verified catalogue entry • Safe multi-layer tamper-evident dispatch
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-relaxed">
-            <div className="space-y-2">
-              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Genuine Quality Assurance</span>
-              </h3>
-              <p className="text-[#737373]">
-                Every unit sourced under the VED-HUB inventory seal undergoes rigorous quality checks. Consumable batches feature verified manufacturer serial numbers to safeguard your hardware and maintain clean print heads.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
-                <Truck className="w-3.5 h-3.5 text-blue-600" />
-                <span>Express Insured Logistics</span>
-              </h3>
-              <p className="text-[#737373]">
-                Dispatched in reinforced leak-resistant and shock-absorbing cartons. Shipped via premier Indian courier services with real-time SMS updates and tracking numbers visible in your <Link href="/account/orders" className="text-blue-700 underline font-medium">Order History</Link>.
-              </p>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
-                <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
-                <span>7-Day Return Coverage</span>
-              </h3>
-              <p className="text-[#737373]">
-                Protected under VED-HUB&apos;s standard return guarantee. In the unlikely event of transit damage or an incorrect item, request an immediate replacement or full refund under our{' '}
-                <Link href="/return-policy" className="text-blue-700 underline font-semibold">
-                  7-Day Return Policy
-                </Link>.
-              </p>
-            </div>
+        {/* Flipkart / Amazon Style Details & Reviews Tabs */}
+        <div className="mt-10 border-b border-slate-200">
+          <div className="flex items-center gap-4 sm:gap-8 overflow-x-auto scrollbar-none">
+            <button
+              onClick={() => setActiveDetailTab('overview')}
+              className={`pb-3 text-xs sm:text-sm font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
+                activeDetailTab === 'overview'
+                  ? 'border-[#2874f0] text-[#2874f0]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Overview &amp; Genuine Assurance
+            </button>
+            <button
+              onClick={() => setActiveDetailTab('specifications')}
+              className={`pb-3 text-xs sm:text-sm font-bold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
+                activeDetailTab === 'specifications'
+                  ? 'border-[#2874f0] text-[#2874f0]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              Specifications &amp; Compatibility
+            </button>
+            <button
+              onClick={() => setActiveDetailTab('reviews')}
+              className={`pb-3 text-xs sm:text-sm font-bold transition-all border-b-2 whitespace-nowrap flex items-center gap-2 cursor-pointer ${
+                activeDetailTab === 'reviews'
+                  ? 'border-[#2874f0] text-[#2874f0]'
+                  : 'border-transparent text-slate-500 hover:text-slate-800'
+              }`}
+            >
+              <span>Customer Reviews</span>
+              <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">
+                {product.reviewCount || 318}
+              </span>
+            </button>
           </div>
         </div>
 
-        {/* Specifications */}
-        {product.specifications && Object.keys(product.specifications).length > 0 && (
-          <div className="mt-10 bg-white rounded-lg border border-[#e5e5e5] overflow-hidden">
-            <button
-              onClick={() => setSpecsExpanded(!specsExpanded)}
-              className="w-full p-4 text-left flex items-center justify-between font-semibold text-sm text-[#171717] hover:bg-[#fafafa] transition-colors"
-            >
-              <span>Specifications &amp; Details</span>
-              <ChevronDown className={`w-4 h-4 text-[#737373] transition-transform ${specsExpanded ? 'rotate-180' : ''}`} />
-            </button>
-            {specsExpanded && (
-              <div className="px-4 pb-4 border-t border-[#e5e5e5] pt-3">
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-xs">
-                  {Object.entries(product.specifications).map(([key, val]) => (
-                    <div key={key} className="flex justify-between py-1.5 border-b border-[#f5f5f5]">
-                      <dt className="text-[#737373] font-normal">{key}</dt>
-                      <dd className="text-[#171717] font-medium text-right">{val}</dd>
-                    </div>
-                  ))}
-                </dl>
+        {/* Tab 1: Overview & Brand Assurance */}
+        {activeDetailTab === 'overview' && (
+          <div className="mt-6 bg-white rounded-xl border border-[#e5e5e5] p-6 sm:p-8 space-y-6 animate-fade-in">
+            <div className="flex items-center gap-2.5 pb-3 border-b border-[#e5e5e5]">
+              <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-700 flex items-center justify-center">
+                <Info className="w-4 h-4" />
               </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-[#171717]">
+                  Product Details &amp; Genuine Brand Assurance
+                </h2>
+                <p className="text-[11px] text-[#737373]">
+                  Verified catalogue entry • Safe multi-layer tamper-evident dispatch
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs leading-relaxed">
+              <div className="space-y-2">
+                <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span>Genuine Quality Assurance</span>
+                </h3>
+                <p className="text-[#737373]">
+                  Every unit sourced under the VED-HUB inventory seal undergoes rigorous quality checks. Consumable batches feature verified manufacturer serial numbers to safeguard your hardware and maintain clean print heads.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                  <Truck className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Express Insured Logistics</span>
+                </h3>
+                <p className="text-[#737373]">
+                  Dispatched in reinforced leak-resistant and shock-absorbing cartons. Shipped via premier Indian courier services with real-time SMS updates and tracking numbers visible in your <Link href="/account/orders" className="text-blue-700 underline font-medium">Order History</Link>.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
+                  <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>7-Day Return Coverage</span>
+                </h3>
+                <p className="text-[#737373]">
+                  Protected under VED-HUB&apos;s standard return guarantee. In the unlikely event of transit damage or an incorrect item, request an immediate replacement or full refund under our{' '}
+                  <Link href="/return-policy" className="text-blue-700 underline font-semibold">
+                    7-Day Return Policy
+                  </Link>.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Technical Specifications */}
+        {activeDetailTab === 'specifications' && (
+          <div className="mt-6 bg-white rounded-lg border border-[#e5e5e5] p-6 space-y-4 animate-fade-in">
+            <h3 className="font-bold text-sm text-slate-900">Technical Specifications &amp; Compatibility Details</h3>
+            {product.specifications && Object.keys(product.specifications).length > 0 ? (
+              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs">
+                {Object.entries(product.specifications).map(([key, val]) => (
+                  <div key={key} className="flex justify-between py-2 border-b border-[#f5f5f5]">
+                    <dt className="text-[#737373] font-normal">{key}</dt>
+                    <dd className="text-[#171717] font-semibold text-right">{val}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="text-xs text-slate-500">Standard manufacturer specifications apply.</p>
             )}
+          </div>
+        )}
+
+        {/* Tab 3: Customer Ratings & Reviews */}
+        {activeDetailTab === 'reviews' && (
+          <div className="mt-6">
+            <ProductReviewsTab
+              productId={product.slug || product.id}
+              productName={product.name}
+              productRating={product.rating || 4.8}
+              productReviewCount={product.reviewCount || 318}
+            />
           </div>
         )}
 

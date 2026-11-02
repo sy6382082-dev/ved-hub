@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ShoppingBag, Eye, Star, CheckCircle } from 'lucide-react';
+import { ShoppingBag, Eye, Star, CheckCircle, Check, ArrowRight } from 'lucide-react';
 import { Product } from '@/types';
 import { formatPrice } from '@/lib/utils';
 import { useCart } from '@/context/CartContext';
@@ -14,15 +14,28 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addToCart } = useCart();
+  const { addToCart, openCart } = useCart();
   const { showToast } = useToast();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  const [isAddedAnim, setIsAddedAnim] = useState(false);
+  const [showGoToCart, setShowGoToCart] = useState(false);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product, 1);
+    setIsAddedAnim(true);
+    setShowGoToCart(true);
     showToast(`Added ${product.name} to cart`, 'success');
+    setTimeout(() => {
+      setIsAddedAnim(false);
+    }, 1200);
+  };
+
+  const handleGoToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openCart();
   };
 
   const handleQuickView = (e: React.MouseEvent) => {
@@ -173,16 +186,58 @@ export function ProductCard({ product }: ProductCardProps) {
               </span>
             </div>
 
-            {/* Quick Action Button */}
-            <button
-              onClick={handleAddToCart}
-              disabled={!inStock}
-              aria-label={`Add ${product.name} to cart`}
-              className="w-full mt-1 h-8 rounded-lg bg-[#2874f0] hover:bg-[#1264e8] active:bg-[#0c53c4] text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-colors shadow-xs cursor-pointer"
-            >
-              <ShoppingBag className="w-3.5 h-3.5" />
-              <span>{inStock ? 'Add to Cart' : 'Out of Stock'}</span>
-            </button>
+            {/* Quick Action Button with Smooth Transitions */}
+            <div className="relative mt-1">
+              {isAddedAnim && (
+                <div className="absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-emerald-600 text-white font-bold text-[10px] animate-float-badge shadow-md pointer-events-none z-20 whitespace-nowrap">
+                  +1 Added to Cart!
+                </div>
+              )}
+
+              {showGoToCart && !isAddedAnim ? (
+                <div className="flex gap-1.5 animate-fade-in">
+                  <button
+                    onClick={handleGoToCart}
+                    aria-label="View in cart"
+                    className="flex-1 h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold flex items-center justify-center gap-1 transition-all shadow-xs cursor-pointer group-hover:ring-1 group-hover:ring-slate-700"
+                  >
+                    <span>View in Cart</span>
+                    <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
+                  </button>
+                  <button
+                    onClick={handleAddToCart}
+                    aria-label="Add one more"
+                    title="Add another unit"
+                    className="w-8 h-8 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center transition-colors shrink-0"
+                  >
+                    +1
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={handleAddToCart}
+                  disabled={!inStock}
+                  aria-label={`Add ${product.name} to cart`}
+                  className={`w-full h-8 rounded-lg text-white text-xs font-bold flex items-center justify-center gap-1.5 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed transition-all shadow-xs cursor-pointer active:scale-95 ${
+                    isAddedAnim
+                      ? 'bg-emerald-600 scale-[1.02] shadow-emerald-200'
+                      : 'bg-[#2874f0] hover:bg-[#1264e8] active:bg-[#0c53c4]'
+                  }`}
+                >
+                  {isAddedAnim ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-white animate-bounce" />
+                      <span>Added!</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-3.5 h-3.5" />
+                      <span>{inStock ? 'Add to Cart' : 'Out of Stock'}</span>
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
