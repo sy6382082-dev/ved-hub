@@ -17,6 +17,8 @@ export async function GET(req: NextRequest) {
 
     if (status !== 'all') {
       where.status = status;
+    } else {
+      where.status = { not: 'archived' };
     }
 
     if (category !== 'all') {
