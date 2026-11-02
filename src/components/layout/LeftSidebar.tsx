@@ -192,19 +192,21 @@ export function LeftSidebar() {
             <span>Contact Us</span>
           </Link>
 
-          {/* 8. Admin Console (Instant prefetch for fast smooth transition) */}
-          <Link
-            href="/admin"
-            prefetch={true}
-            className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
-              isAdminActive
-                ? 'bg-purple-700 text-white font-bold shadow-sm'
-                : 'text-purple-700 bg-purple-50 hover:bg-purple-100 font-bold'
-            }`}
-          >
-            <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-            <span>Admin Console</span>
-          </Link>
+          {/* 8. Admin Console - Only visible to ADMIN */}
+          {user?.role === 'ADMIN' && (
+            <Link
+              href="/admin"
+              prefetch={true}
+              className={`flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
+                isAdminActive
+                  ? 'bg-purple-700 text-white font-bold shadow-sm'
+                  : 'text-purple-700 bg-purple-50 hover:bg-purple-100 font-bold'
+              }`}
+            >
+              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
+              <span>Admin Console</span>
+            </Link>
+          )}
         </nav>
       </div>
 

@@ -12,6 +12,9 @@ export async function GET(req: NextRequest) {
   const minPrice = searchParams.get('minPrice');
   const maxPrice = searchParams.get('maxPrice');
   const inStock = searchParams.get('inStock');
+  const minRating = searchParams.get('minRating');
+  const minDiscount = searchParams.get('minDiscount');
+  const brand = searchParams.get('brand');
 
   try {
     // Build where clause
@@ -63,6 +66,15 @@ export async function GET(req: NextRequest) {
     }
     if (maxPrice) {
       where.price = { ...(where.price ?? {}), lte: Math.round(parseFloat(maxPrice) * 100) };
+    }
+    if (minRating) {
+      where.rating = { gte: parseFloat(minRating) };
+    }
+    if (minDiscount) {
+      where.discount = { gte: parseInt(minDiscount, 10) };
+    }
+    if (brand) {
+      where.name = { ...(where.name ?? {}), contains: brand };
     }
 
     const allowedSorts = ['price', 'rating', 'createdAt', 'name', 'reviewCount', 'discount'];
@@ -145,6 +157,15 @@ export async function GET(req: NextRequest) {
     }
     if (inStock === 'true') {
       filtered = filtered.filter((p) => p.inStock);
+    }
+    if (minRating) {
+      filtered = filtered.filter((p) => (p.rating ?? 0) >= parseFloat(minRating));
+    }
+    if (minDiscount) {
+      filtered = filtered.filter((p) => (p.discount ?? 0) >= parseInt(minDiscount, 10));
+    }
+    if (brand) {
+      filtered = filtered.filter((p) => p.name.toLowerCase().includes(brand.toLowerCase()));
     }
     return NextResponse.json(
       { products: filtered },

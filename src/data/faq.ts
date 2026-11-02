@@ -1,5 +1,5 @@
 import { FAQItem } from '@/types';
-import { CONTACT_PHONE, CONTACT_EMAIL, GRIEVANCE_OFFICER } from '@/lib/constants';
+import { CONTACT_PHONE, CONTACT_EMAIL } from '@/lib/constants';
 
 export const faqItems: FAQItem[] = [
   {
@@ -61,8 +61,8 @@ export const faqItems: FAQItem[] = [
   {
     id: 'faq-9',
     category: 'Support',
-    question: 'Who do I contact for customer grievances or escalation?',
+    question: 'Who do I contact for customer support or order escalation?',
     answer:
-      `For any unresolved order queries or statutory compliance concerns under the Consumer Protection (E-Commerce) Rules 2020, you may contact our designated Grievance Officer: ${GRIEVANCE_OFFICER.name} (${GRIEVANCE_OFFICER.designation}) via email at ${GRIEVANCE_OFFICER.email} or by post at our registered office in Mumbai. All grievances receive formal acknowledgement within 48 hours.`,
+      `For any order queries, returns, or support assistance, our dedicated customer support team is available via email at ${CONTACT_EMAIL} or by calling our customer helpline at ${CONTACT_PHONE} (Mon-Sat, 9:00 AM - 8:00 PM IST). We respond to all queries promptly.`,
   },
 ];

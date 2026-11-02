@@ -219,21 +219,21 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#171717]">
               <li>Access and review the personal information associated with your account at any time via <Link href="/account" className="text-blue-700 underline font-medium">My Account</Link>.</li>
               <li>Update or correct inaccurate contact details or shipping addresses.</li>
-              <li>Request the closure and deletion of your user account by submitting a request to our Grievance Officer.</li>
+              <li>Request the closure and deletion of your user account by submitting a request to our Customer Support team.</li>
             </ul>
           </section>
 
-          {/* Section 8: Grievance Officer Details */}
+          {/* Section 8: Customer Support & Contact Information */}
           <section className="space-y-3 pt-4 border-t border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#f5f5f5] text-[#171717] text-xs font-bold flex items-center justify-center">8</span>
-              <span>Grievance Officer &amp; Contact Information</span>
+              <span>Customer Care &amp; Contact Information</span>
             </h2>
             <p>
-              In accordance with the Information Technology Act 2000 and the Consumer Protection (E-Commerce) Rules 2020, the contact details of the Grievance Officer for {SITE_NAME} are provided below:
+              For any questions, requests regarding your personal data, or order assistance for {SITE_NAME}, please contact our Customer Support team:
             </p>
             <div className="p-4 rounded-xl bg-[#fafafa] border border-[#e5e5e5] text-xs space-y-1 text-[#171717]">
-              <p><strong>Designation:</strong> Data Protection &amp; Grievance Officer</p>
+              <p><strong>Department:</strong> Customer Support &amp; Privacy Care</p>
               <p><strong>Entity:</strong> {SITE_NAME} Internet Services</p>
               <p><strong>Official Domain:</strong> <span className="font-mono">{SITE_DOMAIN}</span></p>
               <p><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-700 underline font-mono">{CONTACT_EMAIL}</a></p>
