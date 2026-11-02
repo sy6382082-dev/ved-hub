@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { Suspense } from 'react';
 import { usePathname } from 'next/navigation';
 import { Header } from './Header';
 import { Footer } from './Footer';
@@ -10,6 +10,7 @@ import { CartDrawer } from '@/components/modals/CartDrawer';
 import { BackToTop } from '@/components/ui/BackToTop';
 import { CookieConsent } from '@/components/ui/CookieConsent';
 import { SkipToContent } from '@/components/ui/SkipToContent';
+import { TopProgressBar } from '@/components/ui/TopProgressBar';
 
 export function StoreLayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -18,6 +19,9 @@ export function StoreLayoutShell({ children }: { children: React.ReactNode }) {
   if (isAdmin) {
     return (
       <>
+        <Suspense fallback={null}>
+          <TopProgressBar />
+        </Suspense>
         <SkipToContent />
         <main id="main-content" className="flex-1">
           {children}
@@ -28,6 +32,9 @@ export function StoreLayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <TopProgressBar />
+      </Suspense>
       <SkipToContent />
       {/* Left Sidebar for Laptop/Desktop view (hidden on phone) */}
       <LeftSidebar />
@@ -35,7 +42,7 @@ export function StoreLayoutShell({ children }: { children: React.ReactNode }) {
       {/* Main wrapper offset by Left Sidebar on laptop */}
       <div className="flex-1 flex flex-col md:pl-60 lg:pl-64 min-h-screen">
         <Header />
-        <main id="main-content" className="flex-1 pb-16 md:pb-0">
+        <main id="main-content" className="flex-1 pb-16 md:pb-0 animate-fade-in transition-all">
           {children}
         </main>
         <Footer />

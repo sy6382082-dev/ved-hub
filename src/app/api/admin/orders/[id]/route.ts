@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
+import { sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
 
 const VALID_STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const VALID_PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
@@ -41,6 +42,7 @@ export async function PATCH(
     const order = await prisma.order.findUnique({
       where: { id },
       include: {
+        user: { select: { email: true } },
         items: {
           include: {
             product: {
@@ -143,6 +145,21 @@ export async function PATCH(
         data: updateData,
       });
     });
+
+    // Safely dispatch tracking/delivery update email to customer
+    if (order.user?.email) {
+      if (status === 'shipped') {
+        sendOrderShippedEmail({
+          customerEmail: order.user.email,
+          orderNumber: updated.orderNumber,
+        }).catch((err) => console.error('[Order Shipped Email Error]', err));
+      } else if (status === 'delivered') {
+        sendOrderDeliveredEmail({
+          customerEmail: order.user.email,
+          orderNumber: updated.orderNumber,
+        }).catch((err) => console.error('[Order Delivered Email Error]', err));
+      }
+    }
 
     return NextResponse.json({
       success: true,

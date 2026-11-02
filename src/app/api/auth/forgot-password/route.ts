@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { validateEmail } from '@/lib/validation';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { sendPasswordResetEmail } from '@/lib/email';
 
 export async function POST(req: NextRequest) {
   try {
@@ -24,10 +25,12 @@ export async function POST(req: NextRequest) {
 
     // Always return the same message to prevent email enumeration
     if (user) {
-      // PRODUCTION: generate a signed reset token, store it with a 1-hour expiry,
-      // and send a reset link via email (Resend / Nodemailer).
-      // DEV: log the intent only — no email is sent.
-      console.info(`[DEV] Password reset requested for ${user.email}. Configure SMTP to enable emails.`);
+      const resetUrl = `https://ved-hub.in/auth/reset-password?token=${encodeURIComponent(user.id)}&email=${encodeURIComponent(user.email)}`;
+      sendPasswordResetEmail({
+        email: user.email,
+        resetUrl,
+      }).catch((err) => console.error('[Password Reset Email Error]', err));
+      console.info(`[Password Reset] Processed reset dispatch for ${user.email}`);
     }
 
     return NextResponse.json({

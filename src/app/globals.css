@@ -191,6 +191,29 @@ body {
   transform: translateY(-4px);
 }
 
+/* Flipkart-style interactive button physics */
+button:active:not(:disabled),
+a.btn:active {
+  transform: scale(0.98);
+  transition: transform 0.08s ease;
+}
+
+/* Smooth route switch transition */
+.page-switch-fade {
+  animation: pageSwitchFade 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes pageSwitchFade {
+  0% {
+    opacity: 0.85;
+    transform: translateY(2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 /* Hardware accelerated smooth image rendering */
 img {
   content-visibility: auto;

@@ -13,6 +13,8 @@ import {
   Loader2,
   AlertCircle,
   RotateCcw,
+  FileText,
+  Download,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
@@ -151,14 +153,24 @@ export default function OrderConfirmationPage() {
           </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+            <Link href={`/orders/${order.id}/invoice`}>
+              <Button
+                variant="primary"
+                size="md"
+                className="text-xs flex items-center gap-1.5 bg-[#2874f0] hover:bg-[#1f5ec2]"
+              >
+                <Download className="w-4 h-4" />
+                <span>Download Tax Invoice</span>
+              </Button>
+            </Link>
             <Link href="/account/orders">
-              <Button variant="primary" size="md" className="text-xs flex items-center gap-1.5">
+              <Button variant="outline" size="md" className="text-xs flex items-center gap-1.5 bg-white">
                 <Package className="w-4 h-4" />
                 <span>Track in My Orders</span>
               </Button>
             </Link>
             <Link href="/">
-              <Button variant="outline" size="md" className="text-xs flex items-center gap-1.5">
+              <Button variant="outline" size="md" className="text-xs flex items-center gap-1.5 bg-white">
                 <ShoppingBag className="w-4 h-4" />
                 <span>Continue Shopping</span>
               </Button>

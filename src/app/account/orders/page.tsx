@@ -15,6 +15,7 @@ import {
   RotateCcw,
   Loader2,
   ExternalLink,
+  Download,
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
@@ -419,6 +420,15 @@ export default function OrdersPage() {
                     </button>
 
                     <div className="flex items-center gap-2">
+                      <Link
+                        href={`/orders/${order.id}/invoice`}
+                        className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold flex items-center gap-1 text-[11px] transition-colors"
+                        title="Download GST Tax Invoice"
+                      >
+                        <Download className="w-3 h-3 text-blue-600" />
+                        <span>Tax Invoice</span>
+                      </Link>
+
                       <Link
                         href={`/order-confirmation/${order.id}`}
                         className="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center gap-1 text-[11px]"

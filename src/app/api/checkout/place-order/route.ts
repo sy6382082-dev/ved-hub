@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE, GST_RATE } from '@/lib/constants';
+import { sendOrderConfirmationInvoiceEmail } from '@/lib/email';
 
 interface ItemPayload {
   productId: string;
@@ -300,6 +301,37 @@ export async function POST(req: NextRequest) {
         orderNumber: newOrder.orderNumber,
         timestamp: Date.now(),
       });
+    }
+
+    // Trigger tax invoice confirmation email asynchronously from support@ved-hub.in
+    if (session.email) {
+      sendOrderConfirmationInvoiceEmail({
+        customerEmail: session.email,
+        customerName: resolvedAddress?.fullName || 'Customer',
+        order: {
+          id: newOrder.id,
+          orderNumber: newOrder.orderNumber,
+          grandTotal: newOrder.grandTotal,
+          subtotal: newOrder.subtotal,
+          shipping: newOrder.shipping,
+          tax: newOrder.tax,
+          paymentStatus: newOrder.paymentStatus,
+          items: newOrder.items.map((i) => ({
+            productName: i.productName,
+            quantity: i.quantity,
+            price: i.price,
+          })),
+          shippingAddress: resolvedAddress
+            ? {
+                fullName: resolvedAddress.fullName,
+                addressLine1: resolvedAddress.addressLine1,
+                city: resolvedAddress.city,
+                state: resolvedAddress.state,
+                pincode: resolvedAddress.pincode,
+              }
+            : null,
+        },
+      }).catch((err) => console.error('[Order Placement Email]', err));
     }
 
     return NextResponse.json({
