@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import {
   Package,
@@ -236,6 +236,7 @@ export default function AdminDashboardClient({
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formImages, setFormImages] = useState<string[]>([]);
   const [newImageUrl, setNewImageUrl] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [formError, setFormError] = useState('');
@@ -579,7 +580,7 @@ export default function AdminDashboardClient({
     setEditModalOpen(true);
   };
 
-  // Handle Image Upload (Multiple photos support)
+  // Handle Image Upload (Multiple photos support with direct client-side fallback)
   const handleMultipleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
@@ -590,8 +591,8 @@ export default function AdminDashboardClient({
         setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, or WebP.`);
         return;
       }
-      if (f.size > 5 * 1024 * 1024) {
-        setFormError(`"${f.name}" exceeds the 5MB size limit.`);
+      if (f.size > 8 * 1024 * 1024) {
+        setFormError(`"${f.name}" exceeds the 8MB size limit.`);
         return;
       }
     }
@@ -601,19 +602,31 @@ export default function AdminDashboardClient({
 
     try {
       const uploadPromises = files.map(async (file) => {
-        const formData = new FormData();
-        formData.append('file', file);
+        // Attempt API upload first
+        try {
+          const formData = new FormData();
+          formData.append('file', file);
 
-        const res = await fetch('/api/admin/upload', {
-          method: 'POST',
-          body: formData,
-        });
+          const res = await fetch('/api/admin/upload', {
+            method: 'POST',
+            body: formData,
+          });
 
-        const data = await res.json();
-        if (!res.ok) {
-          throw new Error(data.error || `Failed to upload ${file.name}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.url) return data.url as string;
+          }
+        } catch {
+          // If server upload encounters network/cloud storage lock, fallback to FileReader
         }
-        return data.url as string;
+
+        // Direct client-side FileReader fallback
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result as string);
+          reader.onerror = () => reject(new Error(`Could not read image file "${file.name}"`));
+          reader.readAsDataURL(file);
+        });
       });
 
       const uploadedUrls = await Promise.all(uploadPromises);
@@ -626,27 +639,29 @@ export default function AdminDashboardClient({
       });
       showToast(
         'success',
-        `${uploadedUrls.length} ${uploadedUrls.length === 1 ? 'image' : 'images'} uploaded successfully!`
+        `${uploadedUrls.length} ${uploadedUrls.length === 1 ? 'photo' : 'photos'} added successfully!`
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Upload failed';
       setFormError(msg);
     } finally {
       setIsUploading(false);
-      e.target.value = '';
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
     }
   };
 
   const handleAddImageUrl = () => {
-    const trimmed = newImageUrl.trim();
+    let trimmed = newImageUrl.trim();
     if (!trimmed) return;
     if (
       !trimmed.startsWith('http://') &&
       !trimmed.startsWith('https://') &&
-      !trimmed.startsWith('/')
+      !trimmed.startsWith('/') &&
+      !trimmed.startsWith('data:')
     ) {
-      setFormError('Image URL should start with http://, https://, or /');
-      return;
+      trimmed = '/' + trimmed;
     }
     setFormImages((prev) => {
       const next = [...prev, trimmed];
@@ -655,6 +670,7 @@ export default function AdminDashboardClient({
     });
     setNewImageUrl('');
     setFormError('');
+    showToast('success', 'Image URL added to gallery!');
   };
 
   const handleRemoveImage = (indexToRemove: number) => {
@@ -2207,22 +2223,29 @@ export default function AdminDashboardClient({
                     </Button>
                   </div>
 
-                  <label className="h-9 px-3.5 rounded-xl border border-blue-600 bg-blue-600 hover:bg-blue-700 text-white cursor-pointer font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 transition-colors shadow-xs">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                    multiple
+                    onChange={handleMultipleFileUpload}
+                    className="hidden"
+                    disabled={isUploading}
+                  />
+
+                  <Button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isUploading}
+                    className="h-9 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 shadow-xs cursor-pointer"
+                  >
                     {isUploading ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                     ) : (
                       <Upload className="w-3.5 h-3.5" />
                     )}
                     <span>{isUploading ? 'Uploading...' : 'Upload Photos (Multiple)'}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                      multiple
-                      onChange={handleMultipleFileUpload}
-                      className="hidden"
-                      disabled={isUploading}
-                    />
-                  </label>
+                  </Button>
                 </div>
 
                 {/* Gallery Grid */}

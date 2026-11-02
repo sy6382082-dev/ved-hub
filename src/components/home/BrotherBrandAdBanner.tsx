@@ -113,7 +113,7 @@ export function BrotherBrandAdBanner() {
             >
               <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-white">
                 <Image
-                  src="/images/brother/media_1793612648456_c595def7.png"
+                  src="/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg"
                   alt="Brother BT5000 Genuine 4-Bottle Multipack (Black, Cyan, Magenta, Yellow)"
                   fill
                   sizes="(max-width: 768px) 100vw, 400px"

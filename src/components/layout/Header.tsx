@@ -13,6 +13,7 @@ import {
   Heart,
   Settings,
   ChevronDown,
+  X,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
@@ -215,6 +216,36 @@ export function Header() {
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Mobile Search Bar Row (Phone View) */}
+        <div className="md:hidden px-4 pb-3 pt-1 border-t border-slate-100 bg-white">
+          <form onSubmit={handleSearchSubmit} className="relative w-full">
+            <input
+              type="text"
+              placeholder="Search for Products, Brands and More"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-10 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2874f0] focus:bg-white focus:ring-2 focus:ring-blue-100 text-slate-900 placeholder:text-slate-400 transition-all outline-none shadow-xs"
+            />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="absolute left-3.5 top-3 text-slate-400 hover:text-[#2874f0] transition-colors"
+            >
+              <Search className="w-4 h-4" />
+            </button>
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600"
+                aria-label="Clear search"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </form>
         </div>
       </header>
 

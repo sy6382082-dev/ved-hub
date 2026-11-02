@@ -45,17 +45,23 @@ export async function POST(req: NextRequest) {
     const randomHex = Math.random().toString(36).substring(2, 10);
     const safeFilename = `product-${timestamp}-${randomHex}${ext}`;
 
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
-    await fs.mkdir(uploadsDir, { recursive: true });
-
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
-    const destinationPath = path.join(uploadsDir, safeFilename);
 
-    await fs.writeFile(destinationPath, buffer);
-
-    const publicUrl = `/uploads/${safeFilename}`;
-    return NextResponse.json({ success: true, url: publicUrl });
+    try {
+      const uploadsDir = path.join(process.cwd(), 'public', 'uploads');
+      await fs.mkdir(uploadsDir, { recursive: true });
+      const destinationPath = path.join(uploadsDir, safeFilename);
+      await fs.writeFile(destinationPath, buffer);
+      const publicUrl = `/uploads/${safeFilename}`;
+      return NextResponse.json({ success: true, url: publicUrl });
+    } catch (fsError) {
+      console.warn('[POST /api/admin/upload] Local disk write not available, using data URI fallback:', fsError);
+      const mime = file.type || 'image/jpeg';
+      const base64 = buffer.toString('base64');
+      const dataUrl = `data:${mime};base64,${base64}`;
+      return NextResponse.json({ success: true, url: dataUrl });
+    }
   } catch (error) {
     console.error('[POST /api/admin/upload]', error);
     return NextResponse.json({ error: 'Image upload failed' }, { status: 500 });

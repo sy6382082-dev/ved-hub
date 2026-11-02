@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/Button';
 import { ProductCard } from '@/components/ui/ProductCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProductReviewsTab } from '@/components/product/ProductReviewsTab';
+import { ProductImageZoom } from '@/components/product/ProductImageZoom';
 import type { Product } from '@/types';
 
 interface PageProps {
@@ -48,7 +49,6 @@ export default function ProductDetailPage({ params }: PageProps) {
   const [loading, setLoading] = useState(true);
   const [notFoundError, setNotFoundError] = useState(false);
   const [quantity, setQuantity] = useState(1);
-  const [selectedImage, setSelectedImage] = useState(0);
   const [specsExpanded, setSpecsExpanded] = useState(true);
   const [activeDetailTab, setActiveDetailTab] = useState<'overview' | 'specifications' | 'reviews'>('overview');
   const [wishlistLoading, setWishlistLoading] = useState(false);
@@ -194,42 +194,18 @@ export default function ProductDetailPage({ params }: PageProps) {
 
         {/* Product Layout Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Images Section (Left 6 Cols) */}
-          <div className="lg:col-span-6 space-y-3">
-            <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-[#fafafa] border border-[#e5e5e5]">
-              <img
-                src={product.images[selectedImage] || product.images[0]}
-                alt={product.name}
-                className="w-full h-full object-cover object-center"
-              />
-              <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                {product.badge && <Badge variant="default">{product.badge}</Badge>}
-              </div>
-              {product.discount > 0 && (
-                <div className="absolute top-3 right-3 bg-[#171717] text-white text-xs font-medium px-2 py-0.5 rounded">
-                  {product.discount}% OFF
-                </div>
-              )}
-            </div>
-
-            {/* Thumbnail carousel */}
-            {product.images.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto pb-1">
-                {product.images.map((img, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => setSelectedImage(idx)}
-                    className={`relative w-16 h-16 rounded overflow-hidden border transition-all shrink-0 ${
-                      selectedImage === idx
-                        ? 'border-[#171717]'
-                        : 'border-[#e5e5e5] opacity-70 hover:opacity-100'
-                    }`}
-                  >
-                    <img src={img} alt={`${product.name} view ${idx + 1}`} className="w-full h-full object-cover" />
-                  </button>
-                ))}
-              </div>
-            )}
+          {/* Images Section (Left 6 Cols) with Flipkart-style Interactive Zoom */}
+          <div className="lg:col-span-6">
+            <ProductImageZoom
+              images={
+                product.images && product.images.length > 0
+                  ? product.images
+                  : ['/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg']
+              }
+              productName={product.name}
+              badge={product.badge}
+              discount={product.discount}
+            />
           </div>
 
           {/* Product Details Section (Right 6 Cols) */}

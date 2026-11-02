@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   X,
+  Search,
   Home,
   LayoutGrid,
   User,
@@ -78,6 +79,24 @@ export function MobileMenu({
               <X className="w-5 h-5" />
             </button>
           </div>
+
+          {/* Quick Search */}
+          <form
+            onSubmit={(e) => {
+              onSearchSubmit(e);
+              onClose();
+            }}
+            className="relative w-full"
+          >
+            <input
+              type="text"
+              placeholder="Search products, brands..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-9 pr-3 py-2.5 text-xs rounded-xl bg-slate-50 border border-slate-200 focus:border-[#2874f0] focus:bg-white text-slate-900 placeholder:text-slate-400 outline-none transition-all"
+            />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+          </form>
 
           {/* Navigation Links - Matching Desktop Sidebar Perfectly */}
           <nav className="space-y-1.5">

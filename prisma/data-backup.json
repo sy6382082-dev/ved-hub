@@ -1,12 +1,12 @@
 {
   "metadata": {
-    "exportedAt": "2026-11-02T13:30:57.228Z",
+    "exportedAt": "2026-11-02T15:30:12.665Z",
     "source": "SQLite (prisma/dev.db)",
     "recordCounts": {
       "users": 38,
       "profiles": 38,
       "addresses": 35,
-      "categories": 6,
+      "categories": 3,
       "products": 3,
       "bundleItems": 0,
       "inventory": 3,
@@ -1342,51 +1342,15 @@
       "isActive": true,
       "createdAt": "2026-10-29T11:02:37.507Z",
       "updatedAt": "2026-11-02T10:52:00.891Z"
-    },
-    {
-      "id": "cmvz81haw0051rz52m2v1jg4n",
-      "slug": "cat-test-1793621684624",
-      "name": "Speciality Supplies",
-      "description": "Quality tested materials",
-      "image": null,
-      "icon": "📦",
-      "sortOrder": 4,
-      "isActive": true,
-      "createdAt": "2026-11-02T12:14:44.696Z",
-      "updatedAt": "2026-11-02T12:14:44.696Z"
-    },
-    {
-      "id": "cmvz8lyt4005drz523vlow6nx",
-      "slug": "cat-test-1793622640435",
-      "name": "Speciality Supplies",
-      "description": "Quality tested materials",
-      "image": null,
-      "icon": "📦",
-      "sortOrder": 5,
-      "isActive": true,
-      "createdAt": "2026-11-02T12:30:40.504Z",
-      "updatedAt": "2026-11-02T12:30:40.504Z"
-    },
-    {
-      "id": "cmvz8pxtq005prz52o4h1w0w9",
-      "slug": "cat-test-1793622825789",
-      "name": "Speciality Supplies",
-      "description": "Quality tested materials",
-      "image": null,
-      "icon": "📦",
-      "sortOrder": 6,
-      "isActive": true,
-      "createdAt": "2026-11-02T12:33:45.854Z",
-      "updatedAt": "2026-11-02T12:33:45.854Z"
     }
   ],
   "products": [
     {
       "id": "cmvthxxm8000kc39butl0lmm8",
-      "slug": "brother-bt5000-set4",
-      "sku": "BRO-BT5000-SET4",
-      "name": "Brother BT5000 Ink Bottle Set (4 bottles)",
-      "description": "Genuine Brother BT5000 / BTD60BK 4-bottle ink refill set (Black, Cyan, Magenta, Yellow). 100% authentic OEM ink bottles engineered for high-volume, cost-effective printing with razor-sharp text and vivid photo reproduction. Factory sealed with tamper-evident security holograms and QR verification codes to safeguard your Brother printer warranty and print head longevity.",
+      "slug": "brother-bt5000-4-bottle-multipack",
+      "sku": "BRO-BT5000-4PK",
+      "name": "Brother BT5000 4-Bottle Ink Multipack (CMYK)",
+      "description": "Genuine OEM Brother BT5000 & BTD60BK high-yield refill ink bottles. Includes Black (108ml), Cyan (48.8ml), Magenta (48.8ml), and Yellow (48.8ml). Engineered to deliver smudge-proof, ultra-sharp prints and extend printer printhead lifespan.",
       "categoryId": "cmvtfpbqa000011rrn85606hw",
       "subCategory": "OEM Printer Ink Multipacks",
       "price": 189900,
@@ -1394,9 +1358,9 @@
       "discount": 37,
       "rating": 4.8,
       "reviewCount": 318,
-      "images": "[\"/uploads/product-1793619659770-4nxbwr1u.jpeg\"]",
-      "features": "[\"1x BTD60BK Ultra Black (108ml) - Ultra high yield up to 6,500 pages (ISO/IEC 19752)\",\"1x BT5000C Cyan (48.8ml) - High yield up to 5,000 pages (ISO/IEC 24712)\",\"1x BT5000M Magenta (48.8ml) - High yield up to 5,000 pages (ISO/IEC 24712)\",\"1x BT5000Y Yellow (48.8ml) - High yield up to 5,000 pages (ISO/IEC 24712)\",\"100% Genuine Brother OEM inks with tamper-evident security seals\",\"Special anti-clogging formulation designed for Brother piezo print heads\",\"Clean hands no-spill smart refill bottle nozzle mechanism\",\"Compatible with DCP-T310, DCP-T510W, DCP-T710W, DCP-T520W, DCP-T720DW, DCP-T820DW, MFC-T810W, MFC-T910DW, MFC-T4500DW, HL-T4000DW\"]",
-      "specifications": "{\"Brand\":\"Brother\",\"Model Number\":\"BT5000 CMYK 4-Pack (BTD60BK + BT5000C/M/Y)\",\"Package Contents\":\"1x Black (108ml), 1x Cyan (48.8ml), 1x Magenta (48.8ml), 1x Yellow (48.8ml)\",\"Page Yield\":\"Up to 6,500 Black / 5,000 Colour Pages\",\"Ink Type\":\"Pigment Black & High-Vibrancy Dye Colours\",\"Supported Printers\":\"Brother Ink Tank Series (DCP-T, MFC-T, HL-T)\",\"Shelf Life\":\"24 Months from manufacturing date\",\"Authenticity Seal\":\"Brother Security Hologram & Scan QR Code\",\"Country of Origin\":\"Japan / Assembled in Philippines\"}",
+      "images": "[\"/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg\",\"/images/products/brother-bt5000/brother-bt5000-banner-box.jpg\"]",
+      "features": "[\"Yield: Up to 6,500 pages Black & 5,000 pages per color\",\"Compatible with Brother DCP-T220, T420W, T520W, T720DW, T820DW, MFC-T920DW\",\"Sealed with Brother Security Hologram label\",\"Specially formulated Japanese OEM dye ink avoids nozzle clogging\"]",
+      "specifications": "{\"Brand\":\"Brother\",\"Model Numbers\":\"BTD60BK, BT5000C, BT5000M, BT5000Y\",\"Package Contents\":\"4 Refill Ink Bottles\",\"Page Yield\":\"6,500 Pages Black, 5,000 Pages Color\",\"Ink Type\":\"Dye Based OEM Ink\",\"Country of Origin\":\"Japan\"}",
       "badge": "100% Genuine OEM",
       "featured": true,
       "isBundle": false,
@@ -1404,7 +1368,7 @@
       "isActive": true,
       "status": "published",
       "createdAt": "2026-10-29T12:05:18.320Z",
-      "updatedAt": "2026-11-02T11:41:01.062Z"
+      "updatedAt": "2026-11-02T15:19:49.987Z"
     },
     {
       "id": "artisan-silver-cuff-bracelet",
