@@ -31,6 +31,7 @@ export function BottomNavBar() {
 
   const isHomeActive = pathname === '/';
   const isCategoriesActive = pathname.startsWith('/category') || categoriesDrawerOpen;
+  const isCartActive = pathname === '/cart';
   const isSettingsActive = pathname === '/account/settings';
   const isAccountActive =
     (pathname.startsWith('/account') || pathname.startsWith('/auth')) && !isSettingsActive;
@@ -66,22 +67,23 @@ export function BottomNavBar() {
             <span>Categories</span>
           </button>
 
-          {/* 3. Cart */}
-          <button
-            type="button"
-            onClick={openCart}
-            className="flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold text-slate-600 hover:text-slate-900 relative transition-colors"
+          {/* 3. Cart - Direct Link to Full Cart Menu on Phone */}
+          <Link
+            href="/cart"
+            className={`flex flex-col items-center justify-center py-1 gap-1 text-xs font-bold transition-colors ${
+              isCartActive ? 'text-[#2874f0]' : 'text-slate-600 hover:text-slate-900'
+            }`}
           >
             <div className="relative">
               <ShoppingCart className="w-5 h-5 stroke-[2.2]" />
               {isHydrated && totalItems > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 bg-[#ff6161] text-white text-[10px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1.5 -right-2.5 bg-[#ffe500] text-slate-950 text-[10px] font-black rounded-full h-4 min-w-[16px] px-1 flex items-center justify-center shadow-xs">
                   {totalItems > 99 ? '99+' : totalItems}
                 </span>
               )}
             </div>
             <span>Cart</span>
-          </button>
+          </Link>
 
           {/* 4. Account */}
           <Link

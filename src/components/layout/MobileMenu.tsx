@@ -48,6 +48,7 @@ export function MobileMenu({
   // Single active highlight
   const isHomeActive = pathname === '/';
   const isCategoriesActive = pathname.startsWith('/category');
+  const isCartActive = pathname === '/cart';
   const isSettingsActive = pathname === '/account/settings';
   const isAccountActive =
     (pathname.startsWith('/account') || pathname.startsWith('/auth')) && !isSettingsActive;
@@ -172,24 +173,29 @@ export function MobileMenu({
             </div>
 
             {/* 3. My Cart */}
-            <button
-              type="button"
-              onClick={() => {
-                onClose();
-                openCart();
-              }}
-              className="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer"
+            <Link
+              href="/cart"
+              onClick={onClose}
+              className={`w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm transition-all cursor-pointer ${
+                isCartActive
+                  ? 'bg-[#2874f0] text-white font-bold shadow-sm'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900 font-medium'
+              }`}
             >
               <div className="flex items-center gap-3.5">
                 <ShoppingCart className="w-5 h-5 stroke-[2.2]" />
                 <span>My Cart</span>
               </div>
               {isHydrated && totalItems > 0 && (
-                <span className="bg-[#ff6161] text-white text-xs font-black px-2 py-0.5 rounded-full shadow-xs">
+                <span
+                  className={`text-xs font-black px-2 py-0.5 rounded-full shadow-xs ${
+                    isCartActive ? 'bg-[#ffe500] text-slate-950' : 'bg-[#ff6161] text-white'
+                  }`}
+                >
                   {totalItems}
                 </span>
               )}
-            </button>
+            </Link>
 
             {/* 4. Account */}
             <Link

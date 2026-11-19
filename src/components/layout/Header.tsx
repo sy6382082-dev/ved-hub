@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   Search,
-  ShoppingBag,
+  ShoppingCart,
   Menu,
   User,
   LogOut,
@@ -202,18 +202,18 @@ export function Header() {
                 )}
               </div>
 
-              {/* Cart Drawer Trigger */}
-              <button
-                onClick={openCart}
+              {/* Cart Trigger - Brand Blue & Flipkart Style */}
+              <Link
+                href="/cart"
                 aria-label={`Open Cart (${isHydrated ? totalItems : 0} items)`}
-                className="flex items-center gap-2 h-9 px-3.5 rounded-md bg-[#171717] text-white hover:bg-black font-medium text-xs transition-colors cursor-pointer"
+                className="flex items-center gap-2 h-9 px-3.5 rounded-xl bg-[#2874f0] hover:bg-[#1264e8] active:scale-95 text-white font-bold text-xs shadow-xs transition-all cursor-pointer"
               >
-                <ShoppingBag className="w-4 h-4" />
+                <ShoppingCart className="w-4 h-4 stroke-[2.2]" />
                 <span className="hidden sm:inline">Cart</span>
-                <span className="w-4 h-4 rounded-full bg-white text-[#171717] flex items-center justify-center text-[10px] font-bold">
-                  {isHydrated ? totalItems : 0}
+                <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#ffe500] text-slate-950 flex items-center justify-center text-[10px] font-black shadow-xs">
+                  {isHydrated ? (totalItems > 99 ? '99+' : totalItems) : 0}
                 </span>
-              </button>
+              </Link>
             </div>
           </div>
         </div>
