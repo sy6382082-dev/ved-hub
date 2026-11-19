@@ -171,7 +171,7 @@ export async function POST(req: NextRequest) {
         if (!product) {
           let lookupId = item.productId;
           if (lookupId.toLowerCase().includes('brother') || lookupId.toLowerCase().includes('bt5000') || lookupId.toLowerCase().includes('btd60') || lookupId.toLowerCase().includes('ink')) {
-            lookupId = 'brother-bt5000-set4';
+            lookupId = 'brother-bt5000-4-bottle-multipack';
           } else if (lookupId.toLowerCase().includes('bracelet') || lookupId.toLowerCase().includes('bangle') || lookupId.toLowerCase().includes('cuff')) {
             lookupId = 'artisan-silver-cuff-bracelet';
           } else if (lookupId.toLowerCase().includes('henna') || lookupId.toLowerCase().includes('cone') || lookupId.toLowerCase().includes('glove')) {

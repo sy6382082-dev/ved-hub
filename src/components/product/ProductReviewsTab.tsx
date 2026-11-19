@@ -23,6 +23,7 @@ export function ProductReviewsTab({
   // Find reviews or fallback to brother set reviews
   const initialList =
     INITIAL_REVIEWS[productId] ||
+    INITIAL_REVIEWS['brother-bt5000-4-bottle-multipack'] ||
     INITIAL_REVIEWS['brother-bt5000-set4'] ||
     [];
 

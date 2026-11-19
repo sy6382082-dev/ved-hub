@@ -94,7 +94,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/product/brother-bt5000-set4" className="hover:text-white transition-colors">
+                <Link href="/products/brother-bt5000-4-bottle-multipack" className="hover:text-white transition-colors">
                   Brother 4-Bottle Set (CMYK)
                 </Link>
               </li>

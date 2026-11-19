@@ -1,12 +1,12 @@
 import { Product } from '@/types';
 
 export const products: Product[] = [
-  // 1. Genuine OEM Brother BT5000 4-Bottle Ink Set
+  // 1. Genuine OEM Brother BT5000 4-Bottle Ink Multipack
   {
-    id: 'brother-bt5000-set4',
-    slug: 'brother-bt5000-set4',
-    sku: 'BRO-BT5000-SET4',
-    name: 'Brother BT5000 Ink Bottle Set (4 bottles)',
+    id: 'brother-bt5000-4-bottle-multipack',
+    slug: 'brother-bt5000-4-bottle-multipack',
+    sku: 'BRO-BT5000-4PK',
+    name: 'Brother BT5000 4-Bottle Ink Multipack (CMYK)',
     category: 'printer-ink',
     subCategory: 'OEM Printer Ink Multipacks',
     price: 1899,
@@ -20,10 +20,6 @@ export const products: Product[] = [
     images: [
       '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
       '/images/products/brother-bt5000/brother-bt5000-banner-box.jpg',
-      '/images/products/brother-bt5000/brother-banner-extend-life.jpg',
-      '/images/products/brother-bt5000/brother-4pack-genuine-bottles.jpg',
-      '/images/products/brother-bt5000/brother-bt5000-main.jpg',
-      '/images/products/brother-bt5000/brother-bt5000-bottles.jpg',
     ],
     description:
       'Genuine Brother BT5000 / BTD60BK 4-bottle ink refill set (Black, Cyan, Magenta, Yellow). 100% authentic OEM ink bottles engineered for high-volume, cost-effective printing with razor-sharp text and vivid photo reproduction. Factory sealed with tamper-evident security holograms and QR verification codes to safeguard your Brother printer warranty and print head longevity.',

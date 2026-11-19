@@ -16,51 +16,43 @@ interface DealItem {
 const DEALS: DealItem[] = [
   {
     id: '1',
-    title: 'Brother BT5000 4-Bottle Ink Set',
+    title: 'Brother BT5000 4-Bottle Complete Set (CMYK)',
     tag: '37% Off (₹1,899)',
     tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-main.jpg',
-    link: '/product/brother-bt5000-set4',
+    image: '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
+    link: '/products/brother-bt5000-4-bottle-multipack',
   },
   {
     id: '2',
-    title: 'Brother CMYK Bottles View',
+    title: 'Brother Official OEM Box & Bottles',
     tag: 'Save ₹1,100 Today',
     tagColor: 'text-[#2874f0] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-bottles.jpg',
-    link: '/product/brother-bt5000-set4',
+    image: '/images/products/brother-bt5000/brother-bt5000-banner-box.jpg',
+    link: '/products/brother-bt5000-4-bottle-multipack',
   },
   {
     id: '3',
-    title: 'Brother Sealed Pack',
-    tag: '100% Genuine OEM',
+    title: 'Artisan Handcrafted Silver Cuff Bracelet',
+    tag: '50% Off (₹499)',
     tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-pack.jpg',
-    link: '/product/brother-bt5000-set4',
+    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
+    link: '/products/artisan-silver-cuff-bracelet',
   },
   {
     id: '4',
-    title: 'Silver Cuff Bracelet',
-    tag: '50% Off (₹499)',
-    tagColor: 'text-[#2874f0] font-bold',
-    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=600&auto=format&fit=crop&q=80',
-    link: '/product/artisan-silver-cuff-bracelet',
+    title: 'Traditional Bridal Henna Cone Kit (Pack of 6)',
+    tag: '40% Off (₹299)',
+    tagColor: 'text-[#388e3c] font-bold',
+    image: 'https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=800&auto=format&fit=crop&q=80',
+    link: '/products/bridal-henna-cone-set',
   },
   {
     id: '5',
-    title: 'Bridal Henna Cone Kit',
-    tag: '40% Off (₹299)',
-    tagColor: 'text-[#388e3c] font-bold',
-    image: 'https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=600&auto=format&fit=crop&q=80',
-    link: '/product/bridal-henna-cone-set',
-  },
-  {
-    id: '6',
-    title: 'Brother Factory Hologram',
-    tag: 'Genuine Verified',
-    tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-detail.jpg',
-    link: '/product/brother-bt5000-set4',
+    title: 'Brother BT5000 15,000 Pgs Yield Value Pack',
+    tag: 'Free Express Delivery (₹1,899)',
+    tagColor: 'text-[#2874f0] font-bold',
+    image: '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
+    link: '/products/brother-bt5000-4-bottle-multipack',
   },
 ];
 
@@ -92,7 +84,7 @@ export function FlipkartDealsStrip() {
 
           <div className="flex items-center gap-2">
             <Link
-              href="/category/printer-ink"
+              href="/search"
               className="text-xs font-bold text-[#2874f0] hover:underline mr-2"
             >
               View All Deals
