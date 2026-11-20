@@ -1460,9 +1460,7 @@ export default function AdminDashboardClient({
                                 </span>
                                 <span className="text-[10px] text-slate-500 font-medium">
                                   {order.notes?.paymentMethod?.startsWith('RAZORPAY')
-                                    ? order.notes.mode === 'live'
-                                      ? 'Razorpay'
-                                      : 'Razorpay (Test)'
+                                    ? 'Razorpay Secure'
                                     : 'COD'}
                                 </span>
                               </div>
@@ -1869,8 +1867,8 @@ export default function AdminDashboardClient({
                         {isOnline ? (
                           <span className="inline-flex items-center gap-1.5">
                             Razorpay {notes.paymentMethodType ? `(${notes.paymentMethodType.toUpperCase()})` : 'Online'}
-                            <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-medium bg-blue-100 text-blue-800">
-                              {notes.mode === 'live' ? 'Live' : 'Test Mode'}
+                            <span className="text-[10px] px-1.5 py-0.5 rounded font-mono font-medium bg-emerald-100 text-emerald-800">
+                              Live Production
                             </span>
                           </span>
                         ) : (

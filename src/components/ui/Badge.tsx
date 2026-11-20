@@ -2,7 +2,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  variant?: 'default' | 'gold' | 'coral' | 'emerald' | 'blue' | 'demo' | 'dark';
+  variant?: 'default' | 'gold' | 'coral' | 'emerald' | 'blue' | 'dark';
   size?: 'sm' | 'md';
 }
 
@@ -20,7 +20,6 @@ export function Badge({
     emerald: 'bg-[#f5f5f5] text-[#171717] border-[#e5e5e5]',
     blue: 'bg-[#f5f5f5] text-[#171717] border-[#e5e5e5]',
     dark: 'bg-[#171717] text-white border-[#171717]',
-    demo: 'bg-white text-[#737373] border-[#e5e5e5] font-mono text-[10px] tracking-wider uppercase',
   };
 
   const sizes = {

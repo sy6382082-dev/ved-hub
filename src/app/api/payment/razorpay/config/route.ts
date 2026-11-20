@@ -7,11 +7,11 @@ export async function GET() {
   const keyId = getRazorpayPublicKey();
 
   return NextResponse.json({
-    keyId: isConfigured ? keyId : 'rzp_test_placeholder_key',
+    keyId: isConfigured ? keyId : '',
     isConfigured,
     isLiveMode: live,
     supportedMethods: ['upi', 'card', 'netbanking', 'wallet'],
-    mode: live ? 'live' : 'test',
+    mode: live ? 'live' : 'sandbox',
   });
 }
 

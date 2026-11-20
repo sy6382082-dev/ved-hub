@@ -281,8 +281,7 @@ export async function POST(req: NextRequest) {
           throw new Error('Failed to create payment session with Razorpay. Please try again.');
         }
       } else {
-        // Safe test mode order ID when keys are in development/test setup
-        razorpayOrderId = `order_test_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 8)}`;
+        throw new Error('Payment gateway service is unavailable. Please try again.');
       }
 
       const orderNotes = JSON.stringify({

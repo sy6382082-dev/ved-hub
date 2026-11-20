@@ -88,18 +88,7 @@ const INDIAN_STATES = [
   'West Bengal',
 ];
 
-interface RazorpayPendingSession {
-  orderId: string;
-  orderNumber: string;
-  razorpayOrderId: string;
-  amount: number;
-  keyId: string;
-  customer: {
-    name: string;
-    email: string;
-    contact: string;
-  };
-}
+
 
 function loadRazorpayScript(): Promise<boolean> {
   return new Promise((resolve) => {
@@ -152,9 +141,7 @@ export default function CheckoutPage() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
-  // Interactive Sandbox Modal for test environment when official modal is simulated
-  const [pendingRazorpaySession, setPendingRazorpaySession] = useState<RazorpayPendingSession | null>(null);
-  const [isVerifyingOnlinePayment, setIsVerifyingOnlinePayment] = useState(false);
+
 
   // Auto-fill user name and phone from profile if available
   useEffect(() => {
@@ -241,7 +228,7 @@ export default function CheckoutPage() {
     },
     orderId: string
   ) => {
-    setIsVerifyingOnlinePayment(true);
+    setIsPlacingOrder(true);
     setErrorMessage('');
 
     try {
@@ -261,26 +248,20 @@ export default function CheckoutPage() {
 
       if (!res.ok) {
         setErrorMessage(data.error || 'Payment signature verification failed.');
-        setIsVerifyingOnlinePayment(false);
-        setPendingRazorpaySession(null);
         return;
       }
 
       // Success! Clear cart and route to confirmation
       clearCart();
-      setPendingRazorpaySession(null);
       router.push(`/order-confirmation/${orderId}`);
     } catch (err) {
       console.error('Verification error', err);
       setErrorMessage('Server error verifying payment. Please contact support.');
-      setIsVerifyingOnlinePayment(false);
-      setPendingRazorpaySession(null);
     }
   };
 
   // Handle cancelled or failed Razorpay session
   const handleCancelPayment = async (orderId: string, reason: string) => {
-    setPendingRazorpaySession(null);
     setIsPlacingOrder(false);
     setErrorMessage(`Payment not completed: ${reason}. Your cart has been preserved.`);
 
@@ -487,15 +468,7 @@ export default function CheckoutPage() {
         rzp.open();
         setIsPlacingOrder(false);
       } else {
-        // Interactive Razorpay Test Sandbox for local verification & development
-        setPendingRazorpaySession({
-          orderId: data.orderId,
-          orderNumber: data.orderNumber,
-          razorpayOrderId: data.razorpayOrderId,
-          amount: data.amount,
-          keyId: data.keyId,
-          customer: data.customer,
-        });
+        setErrorMessage('Failed to connect with Razorpay secure payment service. Please try again.');
         setIsPlacingOrder(false);
       }
     } catch (err) {
@@ -1058,144 +1031,6 @@ export default function CheckoutPage() {
           </div>
         </form>
       </div>
-
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {/* INTERACTIVE RAZORPAY TEST SANDBOX MODAL                             */}
-      {/* ─────────────────────────────────────────────────────────────────── */}
-      {pendingRazorpaySession && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 animate-fade-in">
-          <div className="bg-white rounded-lg max-w-md w-full p-6 sm:p-8 border border-[#e5e5e5] shadow-xl space-y-5 text-center">
-            <div className="flex items-center justify-between pb-3 border-b border-[#e5e5e5]">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-base text-[#171717] tracking-tight">
-                  Razorpay
-                </span>
-                <span className="px-2 py-0.5 rounded bg-[#f5f5f5] text-[#171717] border border-[#e5e5e5] text-[10px] font-medium uppercase tracking-wider">
-                  Test Sandbox
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  handleCancelPayment(pendingRazorpaySession.orderId, 'User closed sandbox modal')
-                }
-                className="p-1 text-[#737373] hover:text-[#171717] rounded hover:bg-[#f5f5f5]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-1">
-              <p className="text-xs text-[#737373]">Order Reference</p>
-              <p className="text-sm font-semibold text-[#171717]">
-                #{pendingRazorpaySession.orderNumber}
-              </p>
-              <p className="text-xl font-bold text-[#171717] pt-1">
-                {formatPrice(pendingRazorpaySession.amount / 100)}
-              </p>
-            </div>
-
-            <div className="p-3 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-left text-xs space-y-1 text-[#737373]">
-              <div className="flex justify-between">
-                <span>Customer:</span>
-                <span className="font-medium text-[#171717]">{pendingRazorpaySession.customer.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Mobile:</span>
-                <span className="text-[#171717]">+91 {pendingRazorpaySession.customer.contact}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Methods:</span>
-                <span className="font-medium text-[#171717]">UPI • Cards • NetBanking</span>
-              </div>
-            </div>
-
-            <p className="text-[11px] text-[#737373] leading-relaxed">
-              In test mode, simulate payment outcome. Signatures are verified cryptographically via HMAC SHA-256 on server.
-            </p>
-
-            <div className="space-y-2 pt-1">
-              <Button
-                variant="primary"
-                size="md"
-                disabled={isVerifyingOnlinePayment}
-                onClick={async () => {
-                  setIsVerifyingOnlinePayment(true);
-                  try {
-                    const paymentId = `pay_test_${Date.now().toString(36)}_${Math.random().toString(36).substring(2, 7)}`;
-                    const sigRes = await fetch('/api/payment/razorpay/test-signature', {
-                      method: 'POST',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: JSON.stringify({
-                        orderId: pendingRazorpaySession.razorpayOrderId,
-                        paymentId,
-                      }),
-                    });
-                    const sigData = await sigRes.json();
-                    if (!sigRes.ok || !sigData.signature) {
-                      throw new Error(sigData.error || 'Failed to generate test signature');
-                    }
-
-                    await handleVerifyPayment(
-                      {
-                        razorpay_order_id: pendingRazorpaySession.razorpayOrderId,
-                        razorpay_payment_id: paymentId,
-                        razorpay_signature: sigData.signature,
-                        method: 'upi',
-                      },
-                      pendingRazorpaySession.orderId
-                    );
-                  } catch (err) {
-                    console.error('Test verification failed', err);
-                    setErrorMessage('Failed to simulate test payment.');
-                    setIsVerifyingOnlinePayment(false);
-                  }
-                }}
-                className="w-full font-medium text-xs flex items-center justify-center gap-2"
-              >
-                {isVerifyingOnlinePayment ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Verifying on Server…</span>
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle className="w-4 h-4" />
-                    <span>Simulate Successful Payment (UPI)</span>
-                  </>
-                )}
-              </Button>
-
-              <div className="grid grid-cols-2 gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    handleCancelPayment(
-                      pendingRazorpaySession.orderId,
-                      'Simulated bank decline: insufficient funds or invalid OTP'
-                    )
-                  }
-                  className="text-xs text-red-600 hover:bg-[#f5f5f5]"
-                >
-                  Simulate Decline
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    handleCancelPayment(pendingRazorpaySession.orderId, 'User cancelled payment')
-                  }
-                  className="text-xs text-[#737373] hover:bg-[#f5f5f5]"
-                >
-                  Cancel Payment
-                </Button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

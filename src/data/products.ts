@@ -49,7 +49,7 @@ export const products: Product[] = [
     isDemo: false,
   },
 
-  // 2. Dummy product in Bracelets category (so category is not empty)
+  // 2. Artisan Handcrafted Silver Cuff Bracelet
   {
     id: 'artisan-silver-cuff-bracelet',
     slug: 'artisan-silver-cuff-bracelet',
@@ -90,7 +90,7 @@ export const products: Product[] = [
     isDemo: false,
   },
 
-  // 3. Dummy product in Hand Accessories category (so category is not empty)
+  // 3. Traditional Bridal Henna Cone Kit (Pack of 6)
   {
     id: 'bridal-henna-cone-set',
     slug: 'bridal-henna-cone-set',

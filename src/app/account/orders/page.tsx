@@ -335,8 +335,8 @@ export default function OrdersPage() {
                             <p>
                               Payment Mode:{' '}
                               <strong>
-                                {notesObj.paymentMethod === 'RAZORPAY_TEST'
-                                  ? 'Online Payment (Test Mode)'
+                                {notesObj.paymentMethod?.toString().startsWith('RAZORPAY') || notesObj.gateway === 'razorpay' || notesObj.razorpayPaymentId
+                                  ? 'Online Payment (Razorpay Secure)'
                                   : 'Cash on Delivery (Pay on Delivery)'}
                               </strong>
                             </p>

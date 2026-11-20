@@ -34,7 +34,7 @@ export interface Product {
   featured?: boolean;
   isBundle?: boolean;
   bundleComponents?: BundleComponentItem[];
-  isDemo?: boolean;       // always true for demo data
+  isDemo?: boolean;
 }
 
 export interface CartItem {

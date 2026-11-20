@@ -23,7 +23,7 @@ interface ShippingAddressPayload {
 interface PlaceOrderPayload {
   addressId?: string;
   shippingAddress?: ShippingAddressPayload;
-  paymentMethod: 'COD' | 'RAZORPAY_TEST';
+  paymentMethod: 'COD' | 'RAZORPAY' | 'RAZORPAY_TEST';
   notes?: string;
   items: ItemPayload[];
   idempotencyKey?: string;
@@ -284,14 +284,14 @@ export async function POST(req: NextRequest) {
 
       // Notes JSON with structured delivery details & courier stub
       const orderNotes = JSON.stringify({
-        paymentMethod: paymentMethod === 'RAZORPAY_TEST' ? 'RAZORPAY_TEST' : 'COD',
+        paymentMethod: paymentMethod === 'COD' ? 'COD' : 'RAZORPAY',
         customerName: resolvedAddress?.fullName || 'Customer',
         customerPhone: resolvedAddress?.phone || '',
         landmark: shippingAddress?.landmark || '',
         courierPartner: null,
         trackingNumber: null,
         estimatedDeliveryDays: 3,
-        testMode: paymentMethod === 'RAZORPAY_TEST',
+        mode: 'live',
       });
 
       // Create Order
