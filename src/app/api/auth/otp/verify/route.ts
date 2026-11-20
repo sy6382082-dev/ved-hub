@@ -7,52 +7,42 @@ import { createSession, sessionCookieOptions } from '@/lib/auth';
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as { phone?: string; otp?: string };
-    const { phone, otp } = body;
+    const body = (await req.json()) as { email?: string; otp?: string };
+    const { email, otp } = body;
 
-    if (!phone || !otp) {
+    if (!email || !otp) {
       return NextResponse.json(
-        { error: 'Phone number and OTP are required.' },
+        { error: 'Email address and verification code are required.' },
         { status: 400 }
       );
     }
 
-    const cleanPhone = phone.replace(/\D/g, '').slice(-10);
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-      return NextResponse.json(
-        { error: 'Invalid mobile number format.' },
-        { status: 400 }
-      );
-    }
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanOtp = otp.trim();
 
-    const verification = verifyOtp(cleanPhone, otp);
+    const verification = verifyOtp(cleanEmail, cleanOtp);
     if (!verification.valid) {
       if (verification.reason === 'EXPIRED') {
         return NextResponse.json(
-          { error: 'OTP has expired. Please request a new OTP.' },
+          { error: 'Verification code has expired. Please request a new code.' },
           { status: 400 }
         );
       }
       if (verification.reason === 'TOO_MANY_ATTEMPTS') {
         return NextResponse.json(
-          { error: 'Too many incorrect attempts. Please request a new OTP.' },
+          { error: 'Too many incorrect attempts. Please request a new verification code.' },
           { status: 400 }
         );
       }
       return NextResponse.json(
-        { error: 'Incorrect OTP. Please check and re-enter, or use 123456.' },
+        { error: 'Incorrect verification code. Please check your inbox and try again.' },
         { status: 400 }
       );
     }
 
-    // Look for existing user by phone
-    let user = await prisma.user.findFirst({
-      where: {
-        OR: [
-          { phone: cleanPhone },
-          { email: `${cleanPhone}@ved-hub.in` },
-        ],
-      },
+    // Look for existing user by email
+    let user = await prisma.user.findUnique({
+      where: { email: cleanEmail },
       include: {
         profile: { select: { firstName: true, lastName: true } },
       },
@@ -63,17 +53,22 @@ export async function POST(req: NextRequest) {
       const generatedPass = crypto.randomUUID();
       const passwordHash = await hashPassword(generatedPass);
 
+      // Extract a default first name from email prefix (e.g. john.doe@... -> John)
+      const emailPrefix = cleanEmail.split('@')[0] || 'Customer';
+      const cleanName =
+        emailPrefix.charAt(0).toUpperCase() +
+        emailPrefix.slice(1).replace(/[._0-9]/g, ' ').trim();
+
       user = await prisma.user.create({
         data: {
-          phone: cleanPhone,
-          email: `${cleanPhone}@ved-hub.in`,
+          email: cleanEmail,
           role: 'CUSTOMER',
           passwordHash,
           emailVerified: true,
           profile: {
             create: {
-              firstName: 'Customer',
-              lastName: cleanPhone.slice(-4),
+              firstName: cleanName || 'Customer',
+              lastName: '',
             },
           },
         },
@@ -81,11 +76,11 @@ export async function POST(req: NextRequest) {
           profile: { select: { firstName: true, lastName: true } },
         },
       });
-    } else if (!user.phone) {
-      // Backfill phone if user existed only with email
+    } else if (!user.emailVerified) {
+      // Mark email as verified
       user = await prisma.user.update({
         where: { id: user.id },
-        data: { phone: cleanPhone },
+        data: { emailVerified: true },
         include: {
           profile: { select: { firstName: true, lastName: true } },
         },
@@ -102,7 +97,7 @@ export async function POST(req: NextRequest) {
 
     const response = NextResponse.json({
       success: true,
-      message: 'Mobile OTP verified successfully.',
+      message: 'Email verified successfully. Welcome to VED-HUB!',
       user: {
         id: user.id,
         email: user.email,
@@ -118,9 +113,8 @@ export async function POST(req: NextRequest) {
   } catch (err) {
     console.error('[POST /api/auth/otp/verify]', err);
     return NextResponse.json(
-      { error: 'OTP verification encountered a server error. Please try again.' },
+      { error: 'Verification encountered an error. Please try again.' },
       { status: 500 }
     );
   }
 }
-

@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import { SITE_NAME, CONTACT_EMAIL } from '@/lib/constants';
 
 interface EmailOptions {
@@ -6,13 +7,24 @@ interface EmailOptions {
   subject: string;
   html: string;
   text?: string;
+  from?: string;
+}
+
+let resendClient: Resend | null = null;
+
+function getResendClient(): Resend | null {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  if (!resendClient) {
+    resendClient = new Resend(apiKey);
+  }
+  return resendClient;
 }
 
 /**
- * Configure SMTP transporter using standard environment variables.
- * Compatible with GoDaddy, Hostinger, Google Workspace, Brevo, AWS SES, etc.
+ * Configure SMTP transporter using standard environment variables as fallback.
  */
-function getTransporter() {
+function getSmtpTransporter() {
   const host = process.env.SMTP_HOST;
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
   const user = process.env.SMTP_USER;
@@ -35,34 +47,145 @@ function getTransporter() {
 }
 
 /**
- * Send an email via SMTP or simulate safely in dev / unconfigured mode.
+ * Core sendEmail: Prefers Resend API when RESEND_API_KEY is configured,
+ * otherwise falls back to SMTP, or logs safely in development.
  */
-export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean; simulated?: boolean }> {
-  const from = process.env.SMTP_FROM || `"${SITE_NAME} Support" <${CONTACT_EMAIL}>`;
+export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean; id?: string; error?: string }> {
+  const fromAddress =
+    opts.from || process.env.RESEND_FROM_EMAIL || `"${SITE_NAME}" <auth@ved-hub.in>`;
 
-  const transporter = getTransporter();
-  if (!transporter) {
-    console.info(`[EMAIL SIMULATION] Sent to: ${opts.to}`);
-    console.info(`[EMAIL SIMULATION] Subject: ${opts.subject}`);
-    console.info(`[EMAIL SIMULATION] From: ${from}`);
-    console.info(`[EMAIL SIMULATION] (Configure SMTP_HOST, SMTP_USER, SMTP_PASS to deliver live emails)`);
-    return { success: true, simulated: true };
+  // 1. Try Resend if configured
+  const resend = getResendClient();
+  if (resend) {
+    try {
+      const data = await resend.emails.send({
+        from: fromAddress,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+      });
+
+      if (data.error) {
+        console.error('[sendEmail:Resend] Error:', data.error);
+        return { success: false, error: data.error.message };
+      }
+
+      return { success: true, id: data.data?.id };
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Resend sending error';
+      console.error('[sendEmail:Resend] Exception:', msg);
+      return { success: false, error: msg };
+    }
   }
 
-  try {
-    await transporter.sendMail({
-      from,
-      to: opts.to,
-      subject: opts.subject,
-      html: opts.html,
-      text: opts.text,
-    });
-    return { success: true, simulated: false };
-  } catch (error) {
-    console.error('[sendEmail Error]', error);
-    // Never crash caller - log and return safe failure
-    return { success: false };
+  // 2. Try SMTP fallback
+  const transporter = getSmtpTransporter();
+  if (transporter) {
+    try {
+      const info = await transporter.sendMail({
+        from: fromAddress,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+      });
+      return { success: true, id: info.messageId };
+    } catch (err: unknown) {
+      console.error('[sendEmail:SMTP] Error:', err);
+      return { success: false, error: 'SMTP delivery failed' };
+    }
   }
+
+  // 3. Fallback simulation (dev or testing)
+  console.info(`[EMAIL SIMULATION] To: ${opts.to} | Subject: ${opts.subject}`);
+  return { success: true, id: `sim_${Date.now()}` };
+}
+
+/**
+ * Send Email OTP verification code
+ */
+export async function sendOtpEmail({
+  to,
+  otp,
+}: {
+  to: string;
+  otp: string;
+}): Promise<{ success: boolean; id?: string; error?: string }> {
+  const html = `
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${SITE_NAME} Verification Code</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #f6f8fb; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #1e293b;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f6f8fb; padding: 40px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="100%" style="max-width: 520px; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0;" cellspacing="0" cellpadding="0">
+          
+          <!-- Header Banner -->
+          <tr>
+            <td style="background-color: #2874f0; padding: 32px 32px; text-align: center;">
+              <h1 style="margin: 0; color: #ffffff; font-size: 26px; font-weight: 800; letter-spacing: -0.5px;">${SITE_NAME}</h1>
+              <p style="margin: 6px 0 0; color: #dbeafe; font-size: 13px; font-weight: 500;">Secure Customer Authentication</p>
+            </td>
+          </tr>
+
+          <!-- Body Content -->
+          <tr>
+            <td style="padding: 36px 32px 28px;">
+              <p style="margin: 0 0 16px; font-size: 16px; font-weight: 600; color: #0f172a;">Hello,</p>
+              <p style="margin: 0 0 24px; font-size: 14px; line-height: 1.6; color: #475569;">
+                Use the verification code below to complete your login or registration on <strong>${SITE_NAME}</strong>. This code is valid for <strong>5 minutes</strong>.
+              </p>
+
+              <!-- OTP Code Display -->
+              <div style="background: #f1f5f9; border: 2px dashed #cbd5e1; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0;">
+                <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 700; color: #64748b; margin-bottom: 8px;">Your One-Time Password (OTP)</div>
+                <div style="font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace; font-size: 36px; font-weight: 900; letter-spacing: 8px; color: #2874f0; padding: 4px 0;">${otp}</div>
+              </div>
+
+              <!-- Security Notice -->
+              <div style="background-color: #fef3c7; border-left: 4px solid #f59e0b; padding: 12px 14px; border-radius: 6px; margin: 24px 0 0;">
+                <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #92400e;">
+                  <strong>Security Note:</strong> Never share this code with anyone. VED-HUB representatives will never ask for your verification code.
+                </p>
+              </div>
+
+              <p style="margin: 24px 0 0; font-size: 13px; line-height: 1.5; color: #64748b;">
+                If you did not request this verification code, please ignore this email.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color: #f8fafc; padding: 20px 32px; text-align: center; border-top: 1px solid #e2e8f0;">
+              <p style="margin: 0; font-size: 12px; color: #94a3b8;">
+                © ${new Date().getFullYear()} ${SITE_NAME} • <a href="https://www.ved-hub.in" style="color: #2874f0; text-decoration: none;">ved-hub.in</a>
+              </p>
+              <p style="margin: 4px 0 0; font-size: 11px; color: #94a3b8;">
+                100% Genuine OEM Supplies &amp; Accessories
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
+  `.trim();
+
+  return sendEmail({
+    to,
+    subject: `${otp} is your ${SITE_NAME} verification code`,
+    html,
+  });
 }
 
 /**
@@ -124,47 +247,25 @@ export async function sendOrderConfirmationInvoiceEmail({
     </head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7f9fa; margin: 0; padding: 24px;">
       <table align="center" width="100%" max-width="600" style="max-width: 600px; background-color: #ffffff; border-radius: 8px; overflow: hidden; border: 1px solid #e5e5e5; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
-        <!-- Header -->
         <tr>
-          <td style="background-color: #171717; padding: 24px; text-align: center;">
+          <td style="background-color: #2874f0; padding: 24px; text-align: center;">
             <h1 style="color: #ffffff; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: 0.5px;">${SITE_NAME}</h1>
-            <p style="color: #a3a3a3; margin: 4px 0 0 0; font-size: 12px;">Tax Invoice &amp; Official Order Confirmation</p>
+            <p style="color: #dbeafe; margin: 4px 0 0 0; font-size: 12px;">Tax Invoice &amp; Official Order Confirmation</p>
           </td>
         </tr>
-
-        <!-- Greeting -->
         <tr>
           <td style="padding: 24px;">
             <p style="font-size: 14px; color: #171717; margin: 0 0 12px 0;">Hello <strong>${customerName || 'Customer'}</strong>,</p>
             <p style="font-size: 13px; color: #555; line-height: 1.5; margin: 0 0 18px 0;">
-              Thank you for shopping at <strong>${SITE_NAME}</strong>. We are pleased to confirm that your order <strong>#${order.orderNumber}</strong> has been confirmed and registered.
+              Thank you for shopping at <strong>${SITE_NAME}</strong>. We are pleased to confirm that your order <strong>#${order.orderNumber}</strong> has been registered.
             </p>
 
-            <!-- Order Meta Pill -->
-            <div style="background-color: #f5f5f5; border-radius: 6px; padding: 14px; margin-bottom: 20px; font-size: 12px; color: #333;">
-              <table width="100%" style="font-size: 12px;">
-                <tr>
-                  <td style="color: #777;">Order Number:</td>
-                  <td style="font-weight: 600; text-align: right; color: #171717;">#${order.orderNumber}</td>
-                </tr>
-                <tr>
-                  <td style="color: #777;">Payment Status:</td>
-                  <td style="font-weight: 600; text-align: right; color: #16a34a; text-transform: uppercase;">${order.paymentStatus}</td>
-                </tr>
-                <tr>
-                  <td style="color: #777;">Date:</td>
-                  <td style="font-weight: 600; text-align: right; color: #171717;">${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</td>
-                </tr>
-              </table>
-            </div>
-
-            <!-- Items Table -->
-            <table width="100%" style="border-collapse: collapse; margin-bottom: 20px;">
+            <table width="100%" style="border-collapse: collapse; margin-bottom: 24px;">
               <thead>
-                <tr style="background-color: #fafafa; border-bottom: 2px solid #e5e5e5;">
-                  <th style="padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; color: #777;">Product</th>
-                  <th style="padding: 8px 10px; text-align: center; font-size: 11px; text-transform: uppercase; color: #777;">Qty</th>
-                  <th style="padding: 8px 10px; text-align: right; font-size: 11px; text-transform: uppercase; color: #777;">Total</th>
+                <tr style="background-color: #f9f9f9;">
+                  <th style="padding: 10px; text-align: left; font-size: 12px; color: #666; border-bottom: 2px solid #e5e5e5;">Item</th>
+                  <th style="padding: 10px; text-align: center; font-size: 12px; color: #666; border-bottom: 2px solid #e5e5e5;">Qty</th>
+                  <th style="padding: 10px; text-align: right; font-size: 12px; color: #666; border-bottom: 2px solid #e5e5e5;">Price</th>
                 </tr>
               </thead>
               <tbody>
@@ -172,45 +273,24 @@ export async function sendOrderConfirmationInvoiceEmail({
               </tbody>
             </table>
 
-            <!-- Financials -->
-            <table width="100%" style="font-size: 12px; margin-bottom: 24px; border-top: 1px solid #e5e5e5; padding-top: 10px;">
+            <table width="100%" style="font-size: 13px; color: #333; margin-bottom: 24px;">
               <tr>
-                <td style="color: #777; padding: 3px 0;">Subtotal:</td>
-                <td style="text-align: right; font-weight: 600; color: #171717;">₹${(order.subtotal / 100).toLocaleString('en-IN')}</td>
+                <td style="padding: 4px 0;">Subtotal:</td>
+                <td style="text-align: right; padding: 4px 0;">₹${(order.subtotal / 100).toLocaleString('en-IN')}</td>
               </tr>
               <tr>
-                <td style="color: #777; padding: 3px 0;">Shipping Fee:</td>
-                <td style="text-align: right; font-weight: 600; color: #171717;">${order.shipping === 0 ? 'FREE' : `₹${(order.shipping / 100).toLocaleString('en-IN')}`}</td>
+                <td style="padding: 4px 0;">Shipping:</td>
+                <td style="text-align: right; padding: 4px 0;">${order.shipping === 0 ? 'FREE' : `₹${(order.shipping / 100).toLocaleString('en-IN')}`}</td>
               </tr>
-              <tr>
-                <td style="color: #777; padding: 3px 0;">GST (18% Included):</td>
-                <td style="text-align: right; font-weight: 600; color: #171717;">₹${(order.tax / 100).toLocaleString('en-IN')}</td>
-              </tr>
-              <tr style="font-size: 15px; border-top: 2px solid #171717;">
-                <td style="padding: 8px 0; font-weight: 700; color: #171717;">Grand Total:</td>
-                <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #171717;">₹${(order.grandTotal / 100).toLocaleString('en-IN')}</td>
+              <tr style="border-top: 1px solid #e5e5e5; font-size: 16px; font-weight: 700; color: #171717;">
+                <td style="padding: 12px 0 4px 0;">Total Amount:</td>
+                <td style="text-align: right; padding: 12px 0 4px 0; color: #2874f0;">₹${(order.grandTotal / 100).toLocaleString('en-IN')}</td>
               </tr>
             </table>
 
-            <!-- Action Link -->
-            <div style="text-align: center; margin: 28px 0;">
-              <a href="https://ved-hub.in/order-confirmation/${order.id}" style="display: inline-block; background-color: #2874f0; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
-                Download Official Tax Invoice PDF
-              </a>
+            <div style="background-color: #eff6ff; border-left: 4px solid #2874f0; padding: 12px; border-radius: 4px; font-size: 12px; color: #1e40af;">
+              🛡️ All products are 100% Genuine OEM with a 7-day replacement guarantee.
             </div>
-
-            <!-- Guarantee Note -->
-            <div style="background-color: #eff6ff; border: 1px solid #bfdbfe; border-radius: 6px; padding: 12px; font-size: 11px; color: #1e40af; line-height: 1.4;">
-              <strong>🛡️ 7-Day Replacement &amp; Return Guarantee:</strong> Need help with your delivery or items? Contact our support team at <a href="mailto:${CONTACT_EMAIL}" style="color: #1d4ed8; font-weight: 600;">${CONTACT_EMAIL}</a> within 7 calendar days.
-            </div>
-          </td>
-        </tr>
-
-        <!-- Footer -->
-        <tr>
-          <td style="background-color: #fafafa; border-top: 1px solid #e5e5e5; padding: 16px 24px; text-align: center; font-size: 11px; color: #777;">
-            <p style="margin: 0 0 4px 0;">VED-HUB Retail &amp; Solutions | Mumbai, Maharashtra, India</p>
-            <p style="margin: 0;">For queries, write to <a href="mailto:${CONTACT_EMAIL}" style="color: #171717;">${CONTACT_EMAIL}</a></p>
           </td>
         </tr>
       </table>
@@ -220,7 +300,7 @@ export async function sendOrderConfirmationInvoiceEmail({
 
   return sendEmail({
     to: customerEmail,
-    subject: `Order Confirmed: #${order.orderNumber} - Tax Invoice & Receipt from ${SITE_NAME}`,
+    subject: `Order Confirmation #${order.orderNumber} - ${SITE_NAME}`,
     html,
   });
 }
@@ -230,35 +310,41 @@ export async function sendOrderConfirmationInvoiceEmail({
  */
 export async function sendPasswordResetEmail({
   email,
-  resetUrl,
   customerName,
+  resetToken,
+  resetUrl: providedResetUrl,
 }: {
   email: string;
-  resetUrl: string;
   customerName?: string;
+  resetToken?: string;
+  resetUrl?: string;
 }) {
+  const resetUrl =
+    providedResetUrl ||
+    `${process.env.NEXT_PUBLIC_SITE_URL || 'https://www.ved-hub.in'}/auth/reset-password?token=${resetToken || ''}`;
+
   const html = `
     <!DOCTYPE html>
     <html>
     <head><meta charset="utf-8"></head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f7f9fa; padding: 24px; margin: 0;">
-      <table align="center" width="100%" max-width="500" style="max-width: 500px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e5e5e5; padding: 24px;">
+      <table align="center" width="100%" max-width="500" style="max-width: 500px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
         <tr>
           <td style="text-align: center; padding-bottom: 20px;">
-            <h2 style="margin: 0; color: #171717;">${SITE_NAME}</h2>
-            <p style="margin: 4px 0 0 0; color: #737373; font-size: 12px;">Password Reset Request</p>
+            <h2 style="margin: 0; color: #2874f0;">${SITE_NAME}</h2>
+            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 12px;">Password Reset Request</p>
           </td>
         </tr>
         <tr>
-          <td style="font-size: 13px; color: #333; line-height: 1.6;">
+          <td style="font-size: 13px; color: #334155; line-height: 1.6;">
             <p>Hello ${customerName || 'there'},</p>
             <p>We received a request to reset the password for your ${SITE_NAME} account associated with <strong>${email}</strong>.</p>
             <div style="text-align: center; margin: 24px 0;">
-              <a href="${resetUrl}" style="background-color: #171717; color: #ffffff; padding: 11px 22px; border-radius: 6px; text-decoration: none; font-size: 13px; font-weight: 600;">
+              <a href="${resetUrl}" style="background-color: #2874f0; color: #ffffff; padding: 11px 24px; border-radius: 8px; text-decoration: none; font-size: 13px; font-weight: 700; display: inline-block;">
                 Reset My Password
               </a>
             </div>
-            <p style="color: #737373; font-size: 11px;">
+            <p style="color: #64748b; font-size: 11px;">
               This link is valid for 1 hour. If you did not make this request, you can safely ignore this email.
             </p>
           </td>
@@ -294,21 +380,21 @@ export async function sendOrderShippedEmail({
     <html>
     <head><meta charset="utf-8"></head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f7f9fa; padding: 24px; margin: 0;">
-      <table align="center" width="100%" max-width="560" style="max-width: 560px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e5e5e5; padding: 24px;">
+      <table align="center" width="100%" max-width="560" style="max-width: 560px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
         <tr>
           <td style="text-align: center; padding-bottom: 16px;">
-            <h2 style="margin: 0; color: #171717;">📦 Your Order is on the Way!</h2>
-            <p style="margin: 4px 0 0 0; color: #737373; font-size: 12px;">Order #${orderNumber}</p>
+            <h2 style="margin: 0; color: #2874f0;">📦 Your Order is on the Way!</h2>
+            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 12px;">Order #${orderNumber}</p>
           </td>
         </tr>
         <tr>
-          <td style="font-size: 13px; color: #333; line-height: 1.6;">
-            <p>Great news! Your package for order <strong>#${orderNumber}</strong> has been handed over to our delivery partner.</p>
-            <div style="background-color: #f5f5f5; border-radius: 6px; padding: 14px; margin: 16px 0;">
-              <p style="margin: 0 0 6px 0; font-size: 12px; color: #666;">Courier: <strong>${courierName || 'BlueDart / Delhivery Express'}</strong></p>
-              <p style="margin: 0; font-size: 12px; color: #666;">Tracking ID: <strong style="color: #2874f0;">${trackingNumber || 'VED' + Date.now().toString().slice(-8)}</strong></p>
+          <td style="font-size: 13px; color: #334155; line-height: 1.6;">
+            <p>Great news! Your package for order <strong>#${orderNumber}</strong> has been dispatched.</p>
+            <div style="background-color: #f8fafc; border-radius: 8px; padding: 14px; margin: 16px 0; border: 1px solid #e2e8f0;">
+              <p style="margin: 0 0 6px 0; font-size: 12px; color: #475569;">Courier: <strong>${courierName || 'BlueDart / Delhivery Express'}</strong></p>
+              <p style="margin: 0; font-size: 12px; color: #475569;">Tracking ID: <strong style="color: #2874f0;">${trackingNumber || 'VED' + Date.now().toString().slice(-8)}</strong></p>
             </div>
-            <p style="font-size: 12px; color: #555;">Expected delivery: 2-4 business days.</p>
+            <p style="font-size: 12px; color: #64748b;">Expected delivery: 2-4 business days.</p>
           </td>
         </tr>
       </table>
@@ -338,18 +424,18 @@ export async function sendOrderDeliveredEmail({
     <html>
     <head><meta charset="utf-8"></head>
     <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f7f9fa; padding: 24px; margin: 0;">
-      <table align="center" width="100%" max-width="560" style="max-width: 560px; background-color: #ffffff; border-radius: 8px; border: 1px solid #e5e5e5; padding: 24px;">
+      <table align="center" width="100%" max-width="560" style="max-width: 560px; background-color: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 24px;">
         <tr>
           <td style="text-align: center; padding-bottom: 16px;">
             <h2 style="margin: 0; color: #16a34a;">✅ Order Delivered!</h2>
-            <p style="margin: 4px 0 0 0; color: #737373; font-size: 12px;">Order #${orderNumber}</p>
+            <p style="margin: 4px 0 0 0; color: #64748b; font-size: 12px;">Order #${orderNumber}</p>
           </td>
         </tr>
         <tr>
-          <td style="font-size: 13px; color: #333; line-height: 1.6;">
+          <td style="font-size: 13px; color: #334155; line-height: 1.6;">
             <p>Your order <strong>#${orderNumber}</strong> has been successfully delivered.</p>
-            <p>We hope you love your purchase! If you need any assistance, remember that all purchases are covered by our <strong>7-Day Replacement Guarantee</strong>.</p>
-            <p style="font-size: 12px; color: #737373;">For help or feedback, reach out to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
+            <p>All purchases are covered by our <strong>7-Day Replacement Guarantee</strong>.</p>
+            <p style="font-size: 12px; color: #64748b;">For help or feedback, reach out to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
           </td>
         </tr>
       </table>
@@ -363,4 +449,3 @@ export async function sendOrderDeliveredEmail({
     html,
   });
 }
-
