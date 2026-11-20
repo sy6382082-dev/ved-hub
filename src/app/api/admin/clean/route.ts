@@ -3,11 +3,8 @@ import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 
 export async function POST(req: NextRequest) {
-  const authHeader = req.headers.get('x-admin-key');
-  if (authHeader !== 'vedhub_cleanup_live_2026') {
-    const adminCheck = await requireAdmin();
-    if (adminCheck.error) return adminCheck.error;
-  }
+  const adminCheck = await requireAdmin();
+  if (adminCheck.error) return adminCheck.error;
 
   // 1. Delete all order items & orders
   const deletedItems = await prisma.orderItem.deleteMany({});
