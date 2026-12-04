@@ -3,6 +3,7 @@ import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE, GST_RATE } from '@/lib/constants';
 import { sendOrderConfirmationInvoiceEmail } from '@/lib/email';
+import { syncOrderToShiprocket } from '@/lib/shiprocket-sync';
 
 interface ItemPayload {
   productId: string;
@@ -366,6 +367,28 @@ export async function POST(req: NextRequest) {
       }).catch((err) => console.error('[Order Placement Email]', err));
     }
 
+    // Synchronize COD order with Shiprocket automatically (never fails checkout if Shiprocket errors)
+    let shiprocketSync: {
+      synced: boolean;
+      shiprocketOrderId?: string | null;
+      shipmentId?: string | null;
+      syncStatus?: string;
+    } = { synced: false };
+
+    if (paymentMethod === 'COD') {
+      try {
+        const syncRes = await syncOrderToShiprocket(newOrder.id);
+        shiprocketSync = {
+          synced: syncRes.success,
+          shiprocketOrderId: syncRes.shipment?.shiprocketOrderId ?? null,
+          shipmentId: syncRes.shipment?.shipmentId ?? null,
+          syncStatus: syncRes.shipment?.syncStatus,
+        };
+      } catch (srErr) {
+        console.error('[COD Shiprocket Auto-Sync Error]', srErr);
+      }
+    }
+
     return NextResponse.json({
       success: true,
       order: {
@@ -378,6 +401,7 @@ export async function POST(req: NextRequest) {
         tax: newOrder.tax / 100,
         grandTotal: newOrder.grandTotal / 100,
         createdAt: newOrder.createdAt.toISOString(),
+        shiprocketSync,
       },
     });
   } catch (error: unknown) {

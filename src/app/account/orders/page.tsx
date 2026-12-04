@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
+import ShipmentTrackingCard from '@/components/orders/ShipmentTrackingCard';
 
 interface OrderItem {
   id: string;
@@ -38,6 +39,16 @@ interface Order {
   grandTotal: number;
   notes?: string;
   createdAt: string;
+  shipment?: {
+    awbCode: string | null;
+    courierName: string | null;
+    trackingUrl: string | null;
+    shipmentStatus: string;
+    rawStatus: string | null;
+    pickupStatus: string;
+    pickupScheduledDate: string | null;
+    estimatedDeliveryDate: string | null;
+  } | null;
   shippingAddress?: {
     fullName: string;
     phone: string;
@@ -343,12 +354,22 @@ export default function OrdersPage() {
                             <p>
                               Payment Status: <span className="capitalize">{order.paymentStatus}</span>
                             </p>
-                            <p className="text-slate-400 text-[10px]">
-                              Courier Tracking: Prepared for gateway dispatch
+                            <p className="text-slate-500 text-[11px]">
+                              Courier Tracking:{' '}
+                              {order.shipment?.awbCode ? (
+                                <strong className="font-mono text-slate-800 dark:text-slate-100">
+                                  {order.shipment.courierName || 'Shiprocket'} • AWB {order.shipment.awbCode}
+                                </strong>
+                              ) : (
+                                <span>{order.shipment?.shipmentStatus || 'Order Confirmed / Preparing Shipment'}</span>
+                              )}
                             </p>
                           </div>
                         </div>
                       </div>
+
+                      {/* Live Shiprocket Shipment Tracking */}
+                      <ShipmentTrackingCard orderId={order.id} compact />
 
                       {/* 7-Day Return Policy Notice */}
                       <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">

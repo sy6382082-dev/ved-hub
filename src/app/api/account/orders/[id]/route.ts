@@ -35,6 +35,20 @@ export async function GET(
           },
         },
         shippingAddress: true,
+        shipment: {
+          select: {
+            awbCode: true,
+            courierName: true,
+            trackingUrl: true,
+            shipmentStatus: true,
+            rawStatus: true,
+            pickupStatus: true,
+            pickupScheduledDate: true,
+            estimatedDeliveryDate: true,
+            trackingEvents: true,
+            lastTrackedAt: true,
+          },
+        },
       },
     });
 
@@ -62,6 +76,28 @@ export async function GET(
       createdAt: order.createdAt.toISOString(),
       updatedAt: order.updatedAt.toISOString(),
       shippingAddress: order.shippingAddress,
+      shipment: order.shipment
+        ? {
+            awbCode: order.shipment.awbCode,
+            courierName: order.shipment.courierName,
+            trackingUrl: order.shipment.trackingUrl,
+            shipmentStatus: order.shipment.shipmentStatus,
+            rawStatus: order.shipment.rawStatus,
+            pickupStatus: order.shipment.pickupStatus,
+            pickupScheduledDate: order.shipment.pickupScheduledDate,
+            estimatedDeliveryDate: order.shipment.estimatedDeliveryDate,
+            lastTrackedAt: order.shipment.lastTrackedAt?.toISOString() ?? null,
+            trackingEvents: (() => {
+              try {
+                return order.shipment.trackingEvents
+                  ? JSON.parse(order.shipment.trackingEvents)
+                  : [];
+              } catch {
+                return [];
+              }
+            })(),
+          }
+        : null,
       items: order.items.map((item) => {
         let images: string[] = [];
         try {

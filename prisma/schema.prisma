@@ -218,9 +218,11 @@ model Order {
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
-  user            User        @relation(fields: [userId], references: [id])
-  shippingAddress Address?    @relation(fields: [addressId], references: [id])
+  user            User               @relation(fields: [userId], references: [id])
+  shippingAddress Address?           @relation(fields: [addressId], references: [id])
   items           OrderItem[]
+  shipment        Shipment?
+  shiprocketLogs  ShiprocketApiLog[]
 
   @@map("orders")
 }
@@ -238,5 +240,81 @@ model OrderItem {
   product     Product  @relation(fields: [productId], references: [id])
 
   @@map("order_items")
+}
+
+// ─── Shiprocket Logistics & Tracking ──────────────────────────────────────────
+
+model Shipment {
+  id                    String    @id @default(cuid())
+  orderId               String    @unique
+  shiprocketOrderId     String?
+  shipmentId            String?
+  channelOrderId        String?
+  awbCode               String?
+  courierId             Int?
+  courierName           String?
+  trackingUrl           String?
+  shipmentStatus        String    @default("PENDING")
+  shiprocketStatusCode  Int?
+  rawStatus             String?
+  pickupStatus          String    @default("NOT_SCHEDULED")
+  pickupScheduledDate   String?
+  pickupTokenNumber     String?
+  labelUrl              String?
+  manifestUrl           String?
+  syncStatus            String    @default("PENDING") // PENDING | SYNCED | FAILED | CANCELLED
+  pickupLocation        String?
+  estimatedDeliveryDate String?
+  weight                Float     @default(0.5)
+  length                Float     @default(15)
+  breadth               Float     @default(12)
+  height                Float     @default(8)
+  lastError             String?
+  trackingEvents        String?   // JSON array of tracking scans
+  rawResponse           String?   // JSON snapshot of latest Shiprocket payload
+  syncedAt              DateTime?
+  lastTrackedAt         DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  order                 Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([shiprocketOrderId])
+  @@index([shipmentId])
+  @@index([awbCode])
+  @@index([syncStatus])
+  @@map("shipments")
+}
+
+model ShiprocketApiLog {
+  id              String   @id @default(cuid())
+  orderId         String?
+  action          String
+  endpoint        String
+  method          String
+  statusCode      Int?
+  success         Boolean  @default(false)
+  attempt         Int      @default(1)
+  requestPayload  String?
+  responsePayload String?
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+
+  order           Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([success])
+  @@index([createdAt])
+  @@map("shiprocket_api_logs")
+}
+
+model ShiprocketAuthToken {
+  id        String   @id @default("default")
+  email     String
+  token     String
+  expiresAt DateTime
+  updatedAt DateTime @updatedAt
+
+  @@map("shiprocket_auth_tokens")
 }
 

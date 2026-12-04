@@ -67,6 +67,7 @@ export async function GET(req: NextRequest) {
             },
           },
           shippingAddress: true,
+          shipment: true,
           items: {
             include: {
               product: {
@@ -132,6 +133,29 @@ export async function GET(req: NextRequest) {
         createdAt: order.createdAt.toISOString(),
         updatedAt: order.updatedAt.toISOString(),
         shippingAddress: order.shippingAddress,
+        shipment: order.shipment
+          ? {
+              id: order.shipment.id,
+              shiprocketOrderId: order.shipment.shiprocketOrderId,
+              shipmentId: order.shipment.shipmentId,
+              awbCode: order.shipment.awbCode,
+              courierId: order.shipment.courierId,
+              courierName: order.shipment.courierName,
+              trackingUrl: order.shipment.trackingUrl,
+              shipmentStatus: order.shipment.shipmentStatus,
+              rawStatus: order.shipment.rawStatus,
+              pickupStatus: order.shipment.pickupStatus,
+              pickupScheduledDate: order.shipment.pickupScheduledDate,
+              pickupTokenNumber: order.shipment.pickupTokenNumber,
+              labelUrl: order.shipment.labelUrl,
+              manifestUrl: order.shipment.manifestUrl,
+              syncStatus: order.shipment.syncStatus,
+              estimatedDeliveryDate: order.shipment.estimatedDeliveryDate,
+              lastError: order.shipment.lastError,
+              syncedAt: order.shipment.syncedAt?.toISOString() ?? null,
+              lastTrackedAt: order.shipment.lastTrackedAt?.toISOString() ?? null,
+            }
+          : null,
         items: order.items.map((i) => {
           let imgs: string[] = [];
           try {

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
+import { cancelShipmentForOrder } from '@/lib/shiprocket-sync';
 
 export async function POST(
   req: NextRequest,
@@ -21,6 +22,7 @@ export async function POST(
         userId: session.userId,
       },
       include: {
+        shipment: true,
         items: {
           include: {
             product: {
@@ -51,6 +53,16 @@ export async function POST(
         },
         { status: 400 }
       );
+    }
+
+    // Cancel in Shiprocket first if a shipment was already synced
+    if (order.shipment && order.shipment.syncStatus === 'SYNCED') {
+      try {
+        await cancelShipmentForOrder(order.id);
+      } catch (srErr) {
+        const msg = srErr instanceof Error ? srErr.message : 'Unable to cancel shipment with courier.';
+        return NextResponse.json({ error: msg }, { status: 400 });
+      }
     }
 
     // Atomically restore inventory and update status inside a transaction

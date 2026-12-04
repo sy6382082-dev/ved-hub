@@ -14,6 +14,19 @@ export async function GET() {
       include: {
         items: true,
         shippingAddress: true,
+        shipment: {
+          select: {
+            awbCode: true,
+            courierName: true,
+            trackingUrl: true,
+            shipmentStatus: true,
+            rawStatus: true,
+            pickupStatus: true,
+            pickupScheduledDate: true,
+            estimatedDeliveryDate: true,
+            lastTrackedAt: true,
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });

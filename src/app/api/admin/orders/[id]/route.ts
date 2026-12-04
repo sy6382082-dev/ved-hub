@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { requireAdmin } from '@/lib/admin';
 import { sendOrderShippedEmail, sendOrderDeliveredEmail } from '@/lib/email';
+import { cancelShipmentForOrder } from '@/lib/shiprocket-sync';
 
 const VALID_STATUSES = ['pending', 'confirmed', 'packed', 'shipped', 'delivered', 'cancelled'];
 const VALID_PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded'];
@@ -43,6 +44,7 @@ export async function PATCH(
       where: { id },
       include: {
         user: { select: { email: true } },
+        shipment: true,
         items: {
           include: {
             product: {
@@ -106,6 +108,34 @@ export async function PATCH(
       );
     }
 
+    // SECURITY GUARD: Do not mark an order as shipped until Shiprocket confirms AWB & pickup/dispatch when synced
+    if (
+      status === 'shipped' &&
+      order.shipment &&
+      order.shipment.syncStatus === 'SYNCED' &&
+      !['PICKUP_SCHEDULED', 'PICKED_UP', 'IN_TRANSIT', 'OUT_FOR_DELIVERY', 'DELIVERED'].includes(
+        order.shipment.shipmentStatus
+      )
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            'Cannot mark order as shipped until Shiprocket confirms AWB assignment and pickup/dispatch.',
+        },
+        { status: 400 }
+      );
+    }
+
+    // Cancel active Shiprocket shipment if admin cancels the order
+    if (status === 'cancelled' && order.status !== 'cancelled' && order.shipment?.syncStatus === 'SYNCED') {
+      try {
+        await cancelShipmentForOrder(order.id);
+      } catch (srErr) {
+        const msg = srErr instanceof Error ? srErr.message : 'Shiprocket cancellation failed.';
+        return NextResponse.json({ error: msg }, { status: 400 });
+      }
+    }
+
     // Atomically handle inventory restoration if changing to 'cancelled'
     const updated = await prisma.$transaction(async (tx) => {
       if (status === 'cancelled' && order.status !== 'cancelled') {
@@ -152,6 +182,8 @@ export async function PATCH(
         sendOrderShippedEmail({
           customerEmail: order.user.email,
           orderNumber: updated.orderNumber,
+          courierName: order.shipment?.courierName || undefined,
+          trackingNumber: order.shipment?.awbCode || undefined,
         }).catch((err) => console.error('[Order Shipped Email Error]', err));
       } else if (status === 'delivered') {
         sendOrderDeliveredEmail({

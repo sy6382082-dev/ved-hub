@@ -28,10 +28,12 @@ import {
   Mail,
   Phone,
   FolderPlus,
+  Truck,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { formatPrice } from '@/lib/utils';
+import AdminShippingSection from '@/components/admin/AdminShippingSection';
 
 export interface AdminProduct {
   id: string;
@@ -115,6 +117,21 @@ export interface AdminOrder {
     state: string;
     pincode: string;
   } | null;
+  shipment?: {
+    id: string;
+    shiprocketOrderId: string | null;
+    shipmentId: string | null;
+    awbCode: string | null;
+    courierName: string | null;
+    trackingUrl: string | null;
+    shipmentStatus: string;
+    rawStatus: string | null;
+    pickupStatus: string;
+    labelUrl: string | null;
+    manifestUrl: string | null;
+    syncStatus: string;
+    lastError: string | null;
+  } | null;
   items: AdminOrderItem[];
 }
 
@@ -161,7 +178,7 @@ export default function AdminDashboardClient({
     document.documentElement.classList.remove('dark');
   }, []);
 
-  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'team'>('products');
+  const [activeTab, setActiveTab] = useState<'products' | 'orders' | 'shipping' | 'team'>('products');
 
   // Categories dynamic state
   const [categoriesList, setCategoriesList] = useState(categories);
@@ -948,6 +965,18 @@ export default function AdminDashboardClient({
           </button>
 
           <button
+            onClick={() => setActiveTab('shipping')}
+            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+              activeTab === 'shipping'
+                ? 'bg-black text-white'
+                : 'bg-white border border-neutral-200 text-neutral-600 hover:bg-neutral-50'
+            }`}
+          >
+            <Truck className="w-4 h-4" />
+            <span>Shipping &amp; Shiprocket</span>
+          </button>
+
+          <button
             onClick={() => setActiveTab('team')}
             className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
               activeTab === 'team'
@@ -1527,6 +1556,13 @@ export default function AdminDashboardClient({
         )}
 
         {/* ═════════════════════════════════════════════════════════════════════ */}
+        {/* TAB 2B: SHIPPING & SHIPROCKET MANAGEMENT */}
+        {/* ═════════════════════════════════════════════════════════════════════ */}
+        {activeTab === 'shipping' && (
+          <AdminShippingSection onShowToast={showToast} onRefreshOrders={fetchOrders} />
+        )}
+
+        {/* ═════════════════════════════════════════════════════════════════════ */}
         {/* TAB 3: TEAM & RESELLERS MANAGEMENT */}
         {/* ═════════════════════════════════════════════════════════════════════ */}
         {activeTab === 'team' && (
@@ -1962,6 +1998,59 @@ export default function AdminDashboardClient({
                 </div>
               );
             })()}
+
+            {/* Shiprocket Fulfillment Summary inside Order Modal */}
+            <div className="p-4 rounded-2xl border border-slate-200 bg-white space-y-2 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
+                  <Truck className="w-4 h-4 text-blue-600" />
+                  Shiprocket Logistics Status
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedOrderModal(null);
+                    setActiveTab('shipping');
+                  }}
+                  className="text-[11px] font-bold text-blue-600 hover:underline"
+                >
+                  Open in Shipping Tab →
+                </button>
+              </div>
+              {selectedOrderModal.shipment ? (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] pt-1">
+                  <div>
+                    <span className="text-slate-400 block">Sync Status</span>
+                    <strong className="text-slate-800">{selectedOrderModal.shipment.syncStatus}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">SR Order / Shipment</span>
+                    <strong className="font-mono text-slate-800">
+                      {selectedOrderModal.shipment.shiprocketOrderId || 'Pending'} /{' '}
+                      {selectedOrderModal.shipment.shipmentId || '—'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Courier &amp; AWB</span>
+                    <strong className="font-mono text-slate-800">
+                      {selectedOrderModal.shipment.awbCode
+                        ? `${selectedOrderModal.shipment.courierName || ''} (${selectedOrderModal.shipment.awbCode})`
+                        : 'Not assigned'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Shipment Stage</span>
+                    <strong className="text-slate-800">
+                      {selectedOrderModal.shipment.shipmentStatus}
+                    </strong>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500">
+                  Not yet synced to Shiprocket. Open the Shipping &amp; Shiprocket tab to create shipment, assign AWB, and download labels.
+                </p>
+              )}
+            </div>
 
             {/* Status Change Control in Modal */}
             <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">

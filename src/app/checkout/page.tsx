@@ -141,6 +141,23 @@ export default function CheckoutPage() {
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // Shiprocket PIN code serviceability check state
+  const [serviceability, setServiceability] = useState<{
+    checkedPincode: string;
+    loading: boolean;
+    serviceable: boolean | null;
+    configured: boolean;
+    message?: string;
+    fastestCourier?: { courierName: string; etd: string; rate: number } | null;
+    couriers: Array<{
+      courierId: number;
+      courierName: string;
+      rate: number;
+      etd: string;
+      codSupported: boolean;
+    }>;
+  } | null>(null);
+
 
 
   // Auto-fill user name and phone from profile if available
@@ -159,6 +176,64 @@ export default function CheckoutPage() {
   useEffect(() => {
     loadRazorpayScript();
   }, []);
+
+  // Check Shiprocket delivery serviceability when a valid 6-digit PIN code is active
+  const activePincode =
+    useNewAddress || addresses.length === 0
+      ? pincode.trim()
+      : addresses.find((a) => a.id === selectedAddressId)?.pincode?.trim() || '';
+
+  useEffect(() => {
+    if (!/^\d{6}$/.test(activePincode)) {
+      setServiceability(null);
+      return;
+    }
+
+    let cancelled = false;
+    setServiceability((prev) => ({
+      checkedPincode: activePincode,
+      loading: true,
+      serviceable: prev?.checkedPincode === activePincode ? prev.serviceable : null,
+      configured: prev?.configured ?? true,
+      couriers: prev?.checkedPincode === activePincode ? prev.couriers : [],
+    }));
+
+    const timer = setTimeout(async () => {
+      try {
+        const totalQty = items.reduce((acc, i) => acc + i.quantity, 0);
+        const res = await fetch('/api/shipping/serviceability', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pincode: activePincode,
+            weight: Math.max(0.5, totalQty * 0.25),
+            cod: paymentMethod === 'COD',
+          }),
+        });
+        const data = await res.json();
+        if (!cancelled) {
+          setServiceability({
+            checkedPincode: activePincode,
+            loading: false,
+            serviceable: Boolean(data.serviceable),
+            configured: Boolean(data.configured),
+            message: data.message || data.error,
+            fastestCourier: data.fastestCourier || null,
+            couriers: Array.isArray(data.couriers) ? data.couriers : [],
+          });
+        }
+      } catch {
+        if (!cancelled) {
+          setServiceability(null);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [activePincode, paymentMethod, items]);
 
   // Validate cart with server once user is authenticated
   useEffect(() => {
@@ -803,6 +878,61 @@ export default function CheckoutPage() {
                         />
                       </div>
                     </div>
+                  </div>
+                )}
+
+                {/* Live Delivery Serviceability Status */}
+                {serviceability && (
+                  <div
+                    className={`p-3 rounded-md border text-[11px] flex items-start gap-2 ${
+                      serviceability.loading
+                        ? 'bg-[#fafafa] border-[#e5e5e5] text-[#737373]'
+                        : serviceability.serviceable
+                          ? 'bg-emerald-50/70 border-emerald-200 text-emerald-900'
+                          : 'bg-amber-50 border-amber-200 text-amber-900'
+                    }`}
+                  >
+                    {serviceability.loading ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0 mt-0.5" />
+                        <span>Checking courier serviceability for PIN {serviceability.checkedPincode}…</span>
+                      </>
+                    ) : serviceability.serviceable ? (
+                      <>
+                        <Truck className="w-3.5 h-3.5 shrink-0 mt-0.5 text-emerald-700" />
+                        <div className="space-y-0.5">
+                          <div className="font-semibold">
+                            Delivery available to PIN {serviceability.checkedPincode}
+                            {serviceability.fastestCourier?.etd && (
+                              <span> • Estimated delivery: {serviceability.fastestCourier.etd}</span>
+                            )}
+                          </div>
+                          {serviceability.couriers.length > 0 ? (
+                            <div className="text-[10px] text-emerald-800">
+                              Available couriers:{' '}
+                              {serviceability.couriers
+                                .slice(0, 3)
+                                .map((c) => `${c.courierName} (${c.etd})`)
+                                .join(', ')}
+                            </div>
+                          ) : (
+                            serviceability.message && (
+                              <div className="text-[10px] text-emerald-800">{serviceability.message}</div>
+                            )
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5 text-amber-700" />
+                        <div>
+                          <span className="font-semibold">
+                            Courier serviceability notice for PIN {serviceability.checkedPincode}:
+                          </span>{' '}
+                          {serviceability.message || 'No couriers returned for this PIN code.'}
+                        </div>
+                      </>
+                    )}
                   </div>
                 )}
               </div>

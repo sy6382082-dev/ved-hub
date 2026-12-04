@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { getSession } from '@/lib/auth';
 import { verifyPaymentSignature, getRazorpayClient } from '@/lib/razorpay';
+import { syncOrderToShiprocket } from '@/lib/shiprocket-sync';
 
 interface VerifyBody {
   orderId: string;
@@ -136,6 +137,24 @@ export async function POST(req: NextRequest) {
       });
     });
 
+    // Automatically sync verified Razorpay order to Shiprocket (idempotent & failure-safe)
+    let shiprocketSync: {
+      synced: boolean;
+      shiprocketOrderId?: string | null;
+      shipmentId?: string | null;
+    } = { synced: false };
+
+    try {
+      const syncRes = await syncOrderToShiprocket(updatedOrder.id);
+      shiprocketSync = {
+        synced: syncRes.success,
+        shiprocketOrderId: syncRes.shipment?.shiprocketOrderId ?? null,
+        shipmentId: syncRes.shipment?.shipmentId ?? null,
+      };
+    } catch (srErr) {
+      console.error('[Razorpay Verify Shiprocket Auto-Sync Error]', srErr);
+    }
+
     return NextResponse.json({
       success: true,
       order: {
@@ -143,6 +162,7 @@ export async function POST(req: NextRequest) {
         orderNumber: updatedOrder.orderNumber,
         status: updatedOrder.status,
         paymentStatus: updatedOrder.paymentStatus,
+        shiprocketSync,
       },
     });
   } catch (err: unknown) {

@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
+import ShipmentTrackingCard from '@/components/orders/ShipmentTrackingCard';
 
 interface OrderItem {
   id: string;
@@ -255,6 +256,9 @@ export default function OrderConfirmationPage() {
             </div>
           </div>
         </div>
+
+        {/* Live Shipment Tracking Timeline */}
+        <ShipmentTrackingCard orderId={order.id} />
 
         {/* Ordered Items Table */}
         <div className="bg-white rounded-lg p-5 sm:p-6 border border-[#e5e5e5] space-y-4">

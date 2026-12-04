@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { verifyWebhookSignature } from '@/lib/razorpay';
+import { syncOrderToShiprocket } from '@/lib/shiprocket-sync';
 
 export async function POST(req: NextRequest) {
   try {
@@ -134,6 +135,12 @@ export async function POST(req: NextRequest) {
       });
 
       console.log(`[Razorpay Webhook] Successfully marked order ${order.orderNumber} as PAID`);
+
+      try {
+        await syncOrderToShiprocket(order.id);
+      } catch (srErr) {
+        console.error('[Razorpay Webhook Shiprocket Auto-Sync Error]', srErr);
+      }
     } else if (eventType === 'payment.failed') {
       if (order.paymentStatus !== 'paid') {
         // Safely restore inventory if payment failed
