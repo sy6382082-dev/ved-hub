@@ -237,6 +237,47 @@ export async function syncOrderToShiprocket(
     const breadth = options?.dimensions?.breadth ?? 12;
     const height = options?.dimensions?.height ?? 8;
 
+    // Atomic DB-level lock to prevent duplicate Shiprocket orders across concurrent Vercel serverless instances
+    await prisma.shipment.upsert({
+      where: { orderId: order.id },
+      create: {
+        orderId: order.id,
+        channelOrderId: order.orderNumber,
+        syncStatus: 'PENDING',
+        shipmentStatus: 'ORDER_CONFIRMED',
+      },
+      update: {},
+    });
+
+    const staleLockCutoff = new Date(Date.now() - 60_000);
+    const claim = await prisma.shipment.updateMany({
+      where: {
+        orderId: order.id,
+        OR: [
+          { shiprocketOrderId: null, syncStatus: { in: ['PENDING', 'FAILED'] } },
+          { shiprocketOrderId: null, syncStatus: 'SYNCING', updatedAt: { lt: staleLockCutoff } },
+          ...(options?.forceRetry ? [{ syncStatus: 'CANCELLED' }] : []),
+        ],
+      },
+      data: {
+        syncStatus: 'SYNCING',
+        lastError: null,
+      },
+    });
+
+    if (claim.count === 0) {
+      const latest = await prisma.shipment.findUnique({ where: { orderId: order.id } });
+      return {
+        success: Boolean(latest?.shiprocketOrderId),
+        alreadySynced: Boolean(latest?.shiprocketOrderId),
+        skipped: !latest?.shiprocketOrderId,
+        reason: latest?.shiprocketOrderId
+          ? undefined
+          : 'Shipment sync is already in progress on another worker.',
+        shipment: latest ?? undefined,
+      };
+    }
+
     try {
       const pickupCfg = await resolvePickupConfig(order.id);
       const pickupLocation = options?.pickupLocation?.trim() || pickupCfg.pickupLocation;

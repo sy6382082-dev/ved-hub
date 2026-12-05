@@ -496,6 +496,35 @@ async function main() {
     'Subsequent sync call prevents duplicate shipment creation'
   );
 
+  // Verify distributed DB-level SYNCING lock blocks parallel serverless workers
+  const lockTestOrder = await prisma.order.create({
+    data: {
+      orderNumber: `BRO-LOCK-${Date.now().toString().slice(-6)}`,
+      userId: customer.id,
+      addressId: address.id,
+      status: 'confirmed',
+      paymentStatus: 'paid',
+      subtotal: 59900,
+      shipping: 0,
+      tax: 9137,
+      grandTotal: 59900,
+      notes: JSON.stringify({ paymentMethod: 'RAZORPAY', razorpayPaymentId: 'pay_lock_123' }),
+      items: { create: [{ productId: prod.id, productName: prod.name, price: prod.price, quantity: 1 }] },
+      shipment: {
+        create: {
+          syncStatus: 'SYNCING',
+          shipmentStatus: 'ORDER_CONFIRMED',
+        },
+      },
+    },
+  });
+  const lockSyncRes = await syncOrderToShiprocket(lockTestOrder.id);
+  assert(
+    Boolean(lockSyncRes.skipped === true && lockSyncRes.reason?.includes('in progress')),
+    'Distributed DB SYNCING lock blocks duplicate order creation across serverless workers'
+  );
+  await prisma.order.delete({ where: { id: lockTestOrder.id } });
+
   // Verify order is NOT prematurely marked as shipped
   const orderAfterSync = await prisma.order.findUnique({ where: { id: order.id } });
   assert(
