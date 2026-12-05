@@ -693,44 +693,134 @@ export async function cancelShipmentForOrder(orderId: string) {
   return { cancelled: true, shipment: updated };
 }
 
+const TERMINAL_STATUS_RANK: Record<CanonicalShipmentStatus, number> = {
+  ORDER_CONFIRMED: 1,
+  SHIPMENT_CREATED: 2,
+  AWB_ASSIGNED: 3,
+  PICKUP_SCHEDULED: 4,
+  PICKED_UP: 5,
+  IN_TRANSIT: 6,
+  OUT_FOR_DELIVERY: 7,
+  DELIVERED: 8,
+  RTO_INITIATED: 9,
+  RTO_DELIVERED: 10,
+  CANCELLED: 10,
+};
+
 /**
  * Processes an incoming Shiprocket tracking webhook event and updates Shipment + Order status.
+ * Supports real Shiprocket fields: awb, courier_name, courier_company_id, current_status,
+ * current_status_id, shipment_status, shipment_status_id, order_id, sr_order_id,
+ * channel_order_id, shipment_id, pickup_scheduled_date, etd, is_return, scans.
  */
-export async function applyShiprocketWebhookEvent(payload: Record<string, unknown>) {
-  const awb = typeof payload.awb === 'string' ? payload.awb.trim() : null;
-  const shipmentIdRaw = payload.shipment_id !== undefined && payload.shipment_id !== null ? String(payload.shipment_id) : null;
-  const srOrderIdRaw = payload.order_id !== undefined && payload.order_id !== null ? String(payload.order_id) : null;
+export async function applyShiprocketWebhookEvent(
+  payload: Record<string, unknown>,
+  endpointPath = '/api/shiprocket/webhook'
+) {
+  const awb = typeof payload.awb === 'string' && payload.awb.trim() ? payload.awb.trim() : null;
+  const shipmentIdRaw =
+    payload.shipment_id !== undefined && payload.shipment_id !== null && String(payload.shipment_id).trim()
+      ? String(payload.shipment_id).trim()
+      : null;
+  const srOrderIdRaw =
+    payload.sr_order_id !== undefined && payload.sr_order_id !== null && String(payload.sr_order_id).trim()
+      ? String(payload.sr_order_id).trim()
+      : null;
+  const storeOrLegacyOrderIdRaw =
+    payload.order_id !== undefined && payload.order_id !== null && String(payload.order_id).trim()
+      ? String(payload.order_id).trim()
+      : null;
+  const channelOrderIdRaw =
+    typeof payload.channel_order_id === 'string' && payload.channel_order_id.trim()
+      ? payload.channel_order_id.trim()
+      : null;
 
-  const shipment = await prisma.shipment.findFirst({
-    where: {
-      OR: [
-        ...(awb ? [{ awbCode: awb }] : []),
-        ...(shipmentIdRaw ? [{ shipmentId: shipmentIdRaw }] : []),
-        ...(srOrderIdRaw ? [{ shiprocketOrderId: srOrderIdRaw }, { channelOrderId: srOrderIdRaw }] : []),
-      ],
-    },
-    include: {
-      order: {
-        include: {
-          user: { select: { email: true } },
+  const lookupConditions = [
+    ...(awb ? [{ awbCode: awb }] : []),
+    ...(shipmentIdRaw ? [{ shipmentId: shipmentIdRaw }] : []),
+    ...(srOrderIdRaw ? [{ shiprocketOrderId: srOrderIdRaw }] : []),
+    ...(channelOrderIdRaw ? [{ channelOrderId: channelOrderIdRaw }] : []),
+    ...(storeOrLegacyOrderIdRaw
+      ? [{ shiprocketOrderId: storeOrLegacyOrderIdRaw }, { channelOrderId: storeOrLegacyOrderIdRaw }]
+      : []),
+  ];
+
+  let shipment =
+    lookupConditions.length > 0
+      ? await prisma.shipment.findFirst({
+          where: { OR: lookupConditions },
+          include: {
+            order: {
+              include: {
+                user: { select: { email: true } },
+              },
+            },
+          },
+        })
+      : null;
+
+  // Fallback: match Order directly by orderNumber if Shipment record wasn't created yet
+  if (!shipment && (channelOrderIdRaw || storeOrLegacyOrderIdRaw)) {
+    const candidateNumbers = [channelOrderIdRaw, storeOrLegacyOrderIdRaw].filter(
+      (v): v is string => Boolean(v)
+    );
+    const matchedOrder = await prisma.order.findFirst({
+      where: { orderNumber: { in: candidateNumbers } },
+      include: { user: { select: { email: true } } },
+    });
+
+    if (matchedOrder) {
+      const created = await prisma.shipment.upsert({
+        where: { orderId: matchedOrder.id },
+        create: {
+          orderId: matchedOrder.id,
+          shiprocketOrderId: srOrderIdRaw,
+          shipmentId: shipmentIdRaw,
+          channelOrderId: matchedOrder.orderNumber,
+          awbCode: awb,
+          syncStatus: 'SYNCED',
+          shipmentStatus: awb ? 'AWB_ASSIGNED' : 'SHIPMENT_CREATED',
+          syncedAt: new Date(),
         },
-      },
-    },
-  });
+        update: {
+          ...(srOrderIdRaw ? { shiprocketOrderId: srOrderIdRaw } : {}),
+          ...(shipmentIdRaw ? { shipmentId: shipmentIdRaw } : {}),
+          ...(awb ? { awbCode: awb } : {}),
+        },
+        include: {
+          order: {
+            include: {
+              user: { select: { email: true } },
+            },
+          },
+        },
+      });
+      shipment = created;
+    }
+  }
 
-  // Log webhook receipt even if no local shipment matches
+  // Log webhook receipt (sanitized summary) even if no local order matches
   await prisma.shiprocketApiLog
     .create({
       data: {
         orderId: shipment?.orderId ?? null,
         action: 'WEBHOOK',
-        endpoint: '/api/webhooks/shiprocket',
+        endpoint: endpointPath,
         method: 'POST',
         statusCode: 200,
         success: true,
         attempt: 1,
-        requestPayload: JSON.stringify(payload).slice(0, 4000),
-        responsePayload: shipment ? JSON.stringify({ matchedOrderId: shipment.orderId }) : '{"matched":false}',
+        requestPayload: JSON.stringify({
+          awb,
+          shipment_id: shipmentIdRaw,
+          sr_order_id: srOrderIdRaw,
+          order_id: storeOrLegacyOrderIdRaw,
+          current_status: payload.current_status ?? payload.shipment_status ?? null,
+          current_status_id: payload.current_status_id ?? payload.shipment_status_id ?? null,
+        }).slice(0, 4000),
+        responsePayload: shipment
+          ? JSON.stringify({ matchedOrderId: shipment.orderId, orderNumber: shipment.order.orderNumber })
+          : '{"matched":false}',
       },
     })
     .catch(() => {});
@@ -747,7 +837,9 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
   const statusCode =
     payload.current_status_id ?? payload.shipment_status_id ?? shipment.shiprocketStatusCode;
 
-  const canonicalStatus = normalizeShiprocketStatus(
+  const isReturnFlag = payload.is_return === 1 || payload.is_return === true || payload.is_return === '1';
+
+  let canonicalStatus = normalizeShiprocketStatus(
     rawStatus,
     statusCode as string | number | null,
     {
@@ -755,6 +847,43 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
       pickupStatus: shipment.pickupStatus,
     }
   );
+
+  if (isReturnFlag && canonicalStatus !== 'RTO_DELIVERED' && canonicalStatus !== 'CANCELLED') {
+    canonicalStatus = 'RTO_INITIATED';
+  }
+
+  // Protect against out-of-order stale webhook regression (e.g. delayed IN_TRANSIT arriving after DELIVERED)
+  const existingCanonical = shipment.shipmentStatus as CanonicalShipmentStatus;
+  const existingRank = TERMINAL_STATUS_RANK[existingCanonical] ?? 0;
+  const incomingRank = TERMINAL_STATUS_RANK[canonicalStatus] ?? 0;
+  if (
+    existingCanonical &&
+    existingRank >= TERMINAL_STATUS_RANK.DELIVERED &&
+    incomingRank < existingRank
+  ) {
+    canonicalStatus = existingCanonical;
+  }
+
+  const scans = Array.isArray(payload.scans) ? payload.scans : null;
+  const scansJson = scans ? JSON.stringify(scans) : shipment.trackingEvents;
+
+  // Duplicate event detection (same status, same AWB, same raw status, and unchanged scans)
+  const isDuplicateEvent =
+    shipment.shipmentStatus === canonicalStatus &&
+    (awb || shipment.awbCode) === shipment.awbCode &&
+    (rawStatus || shipment.rawStatus) === shipment.rawStatus &&
+    scansJson === shipment.trackingEvents;
+
+  if (isDuplicateEvent) {
+    return {
+      matched: true,
+      duplicate: true,
+      orderId: shipment.orderId,
+      orderNumber: shipment.order.orderNumber,
+      shipmentStatus: canonicalStatus,
+      orderStatus: shipment.order.status,
+    };
+  }
 
   const nextPickupStatus =
     canonicalStatus === 'PICKED_UP' ||
@@ -766,7 +895,6 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
         ? 'SCHEDULED'
         : shipment.pickupStatus;
 
-  const scans = Array.isArray(payload.scans) ? payload.scans : null;
   const courierName =
     typeof payload.courier_name === 'string' && payload.courier_name
       ? payload.courier_name
@@ -776,11 +904,17 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
       ? payload.courier_company_id
       : shipment.courierId;
   const edd =
-    typeof payload.edd === 'string' && payload.edd ? payload.edd : shipment.estimatedDeliveryDate;
+    typeof payload.etd === 'string' && payload.etd ? payload.etd : shipment.estimatedDeliveryDate;
+  const pickupScheduledDate =
+    typeof payload.pickup_scheduled_date === 'string' && payload.pickup_scheduled_date
+      ? payload.pickup_scheduled_date
+      : shipment.pickupScheduledDate;
 
   const updatedShipment = await prisma.shipment.update({
     where: { id: shipment.id },
     data: {
+      shiprocketOrderId: srOrderIdRaw || shipment.shiprocketOrderId,
+      shipmentId: shipmentIdRaw || shipment.shipmentId,
       awbCode: awb || shipment.awbCode,
       courierName,
       courierId,
@@ -795,12 +929,20 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
           : shipment.shiprocketStatusCode,
       rawStatus: rawStatus || shipment.rawStatus,
       pickupStatus: nextPickupStatus,
+      pickupScheduledDate,
       estimatedDeliveryDate: edd,
-      ...(scans ? { trackingEvents: JSON.stringify(scans) } : {}),
+      ...(scans ? { trackingEvents: scansJson } : {}),
       rawResponse: JSON.stringify(payload),
       lastTrackedAt: new Date(),
     },
   });
+
+  if (awb || courierName) {
+    await updateOrderNotesShipping(shipment.orderId, {
+      ...(courierName ? { courierPartner: courierName } : {}),
+      ...(awb ? { trackingNumber: awb } : {}),
+    }).catch(() => {});
+  }
 
   const prevOrderStatus = shipment.order.status;
   const nextOrderStatus = mapShipmentToOrderStatus(canonicalStatus, prevOrderStatus);
@@ -830,7 +972,9 @@ export async function applyShiprocketWebhookEvent(payload: Record<string, unknow
 
   return {
     matched: true,
+    duplicate: false,
     orderId: shipment.orderId,
+    orderNumber: shipment.order.orderNumber,
     shipmentStatus: canonicalStatus,
     orderStatus: nextOrderStatus,
   };

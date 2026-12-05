@@ -540,17 +540,17 @@ async function main() {
     'Live tracking updates shipmentStatus to IN_TRANSIT and marks order shipped only after transit confirmation'
   );
 
-  // ── TEST 5: Webhook Handling (Auth + Delivered + RTO) ───────────────────────
-  console.log('\n--- TEST 5: Shiprocket Webhook Handling ---');
+  // ── TEST 5: Webhook Handling (/api/shiprocket/webhook) ──────────────────────
+  console.log('\n--- TEST 5: Shiprocket Webhook Handling (/api/shiprocket/webhook) ---');
   const { POST: webhookPost, GET: webhookGet } = await import(
-    '../src/app/api/webhooks/logistics-tracking/route'
+    '../src/app/api/shiprocket/webhook/route'
   );
 
   const pingRes = await webhookGet();
   assert(pingRes.status === 200, 'Webhook GET ping returns 200 OK');
 
   const unauthWh = await webhookPost(
-    new NextRequest('http://localhost:3000/api/webhooks/logistics-tracking', {
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': 'wrong-secret' },
       body: JSON.stringify({ awb: 'AWB1904142475', current_status: 'DELIVERED' }),
@@ -558,29 +558,68 @@ async function main() {
   );
   assert(unauthWh.status === 401, 'Webhook rejects invalid x-api-key with 401');
 
+  const missingHeaderWh = await webhookPost(
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ awb: 'AWB1904142475', current_status: 'DELIVERED' }),
+    })
+  );
+  assert(missingHeaderWh.status === 401, 'Webhook rejects missing x-api-key with 401');
+
+  const badJsonWh = await webhookPost(
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': 'whsec_test_shiprocket_123' },
+      body: '{invalid-json',
+    })
+  );
+  assert(badJsonWh.status === 400, 'Webhook rejects malformed JSON with 400');
+
+  const unknownOrderWh = await webhookPost(
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': 'whsec_test_shiprocket_123' },
+      body: JSON.stringify({
+        awb: 'NONEXISTENT_AWB_999',
+        sr_order_id: 99999999,
+        order_id: 'NONEXISTENT-ORDER',
+        current_status: 'DELIVERED',
+      }),
+    })
+  );
+  const unknownOrderJson = await unknownOrderWh.json();
+  assert(
+    unknownOrderWh.status === 200 && unknownOrderJson.matched === false,
+    'Unknown order reference safely returns matched: false without modifying unrelated orders'
+  );
+
+  const deliveredPayload = {
+    awb: 'AWB1904142475',
+    shipment_id: 771001,
+    sr_order_id: 881001,
+    order_id: orderNumber,
+    courier_name: 'Delhivery Surface',
+    current_status: 'DELIVERED',
+    current_status_id: 7,
+    scans: [
+      {
+        date: '2026-12-08 11:30:00',
+        status: 'DLVD',
+        activity: 'Delivered to consignee',
+        location: 'Mumbai',
+      },
+    ],
+  };
+
   const deliveredWh = await webhookPost(
-    new NextRequest('http://localhost:3000/api/webhooks/logistics-tracking', {
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-api-key': 'whsec_test_shiprocket_123',
       },
-      body: JSON.stringify({
-        awb: 'AWB1904142475',
-        shipment_id: 771001,
-        order_id: 881001,
-        courier_name: 'Delhivery Surface',
-        current_status: 'DELIVERED',
-        current_status_id: 7,
-        scans: [
-          {
-            date: '2026-12-08 11:30:00',
-            status: 'DLVD',
-            activity: 'Delivered to consignee',
-            location: 'Mumbai',
-          },
-        ],
-      }),
+      body: JSON.stringify(deliveredPayload),
     })
   );
   const deliveredWhJson = await deliveredWh.json();
@@ -594,6 +633,49 @@ async function main() {
       deliveredOrder?.status === 'delivered' &&
       deliveredOrder?.shipment?.shipmentStatus === 'DELIVERED',
     'Webhook DELIVERED event updates Shipment and Order status to delivered'
+  );
+
+  // Duplicate webhook event check
+  const dupWh = await webhookPost(
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': 'whsec_test_shiprocket_123',
+      },
+      body: JSON.stringify(deliveredPayload),
+    })
+  );
+  const dupWhJson = await dupWh.json();
+  assert(
+    dupWh.status === 200 && dupWhJson.duplicate === true,
+    'Duplicate webhook event is safely detected and ignored'
+  );
+
+  // Out-of-order stale webhook check
+  const staleWh = await webhookPost(
+    new NextRequest('http://localhost:3000/api/shiprocket/webhook', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': 'whsec_test_shiprocket_123',
+      },
+      body: JSON.stringify({
+        awb: 'AWB1904142475',
+        current_status: 'IN TRANSIT',
+        current_status_id: 18,
+      }),
+    })
+  );
+  const afterStaleOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: { shipment: true },
+  });
+  assert(
+    staleWh.status === 200 &&
+      afterStaleOrder?.status === 'delivered' &&
+      afterStaleOrder?.shipment?.shipmentStatus === 'DELIVERED',
+    'Out-of-order stale webhook does not regress DELIVERED order'
   );
 
   // Verify non-cancellable DELIVERED shipment throws error
