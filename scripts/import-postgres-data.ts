@@ -193,7 +193,7 @@ async function main() {
 
   // Clean up any extra products from Postgres (enforce exact 3 products)
   const validProductIds = data.products.map((p: { id: string }) => p.id);
-  const deletedExtraInv = await prisma.inventory.deleteMany({
+  await prisma.inventory.deleteMany({
     where: { productId: { notIn: validProductIds } },
   });
   const deletedExtraProds = await prisma.product.deleteMany({
@@ -231,11 +231,11 @@ async function main() {
     }
   }
 
-  // 7. Inventory
+  // 7. Inventory (preserve existing live stock counts on re-deploy)
   console.log(`⏳ Importing ${data.inventory.length} inventory records...`);
   for (const inv of data.inventory) {
     await prisma.inventory.upsert({
-      where: { id: inv.id },
+      where: { productId: inv.productId },
       create: {
         id: inv.id,
         productId: inv.productId,
@@ -244,11 +244,7 @@ async function main() {
         lowStockAlert: inv.lowStockAlert,
         updatedAt: new Date(inv.updatedAt),
       },
-      update: {
-        stockCount: inv.stockCount,
-        reserved: inv.reserved,
-        lowStockAlert: inv.lowStockAlert,
-      },
+      update: {},
     });
   }
 
