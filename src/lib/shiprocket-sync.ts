@@ -38,6 +38,18 @@ export interface SyncOrderResult {
   };
 }
 
+function toOptionalInt(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const n = Number(value);
+  return Number.isFinite(n) ? Math.trunc(n) : null;
+}
+
+function toOptionalString(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
 function formatIstOrderDate(date: Date): string {
   const istMs = date.getTime() + 5.5 * 60 * 60 * 1000;
   const ist = new Date(istMs);
@@ -320,7 +332,13 @@ export async function syncOrderToShiprocket(
 
       const srRes = await createAdhocOrder(payload, order.id);
 
-      const canonicalStatus: CanonicalShipmentStatus = srRes.awb_code
+      const cleanAwb = toOptionalString(srRes.awb_code);
+      const cleanCourierId = toOptionalInt(srRes.courier_company_id);
+      const cleanCourierName = toOptionalString(srRes.courier_name);
+      const cleanStatusCode = toOptionalInt(srRes.status_code) ?? 1;
+      const cleanRawStatus = toOptionalString(srRes.status) || 'NEW';
+
+      const canonicalStatus: CanonicalShipmentStatus = cleanAwb
         ? 'AWB_ASSIGNED'
         : 'SHIPMENT_CREATED';
 
@@ -331,13 +349,13 @@ export async function syncOrderToShiprocket(
           shiprocketOrderId: String(srRes.order_id),
           shipmentId: String(srRes.shipment_id),
           channelOrderId: order.orderNumber,
-          awbCode: srRes.awb_code || null,
-          courierId: srRes.courier_company_id ?? null,
-          courierName: srRes.courier_name || null,
-          trackingUrl: srRes.awb_code ? `https://shiprocket.co/tracking/${srRes.awb_code}` : null,
+          awbCode: cleanAwb,
+          courierId: cleanCourierId,
+          courierName: cleanCourierName,
+          trackingUrl: cleanAwb ? `https://shiprocket.co/tracking/${cleanAwb}` : null,
           shipmentStatus: canonicalStatus,
-          shiprocketStatusCode: srRes.status_code ?? 1,
-          rawStatus: srRes.status || 'NEW',
+          shiprocketStatusCode: cleanStatusCode,
+          rawStatus: cleanRawStatus,
           syncStatus: 'SYNCED',
           pickupLocation,
           weight,
@@ -352,12 +370,12 @@ export async function syncOrderToShiprocket(
           shiprocketOrderId: String(srRes.order_id),
           shipmentId: String(srRes.shipment_id),
           channelOrderId: order.orderNumber,
-          awbCode: srRes.awb_code || order.shipment?.awbCode || null,
-          courierId: srRes.courier_company_id ?? order.shipment?.courierId ?? null,
-          courierName: srRes.courier_name || order.shipment?.courierName || null,
+          awbCode: cleanAwb || order.shipment?.awbCode || null,
+          courierId: cleanCourierId ?? order.shipment?.courierId ?? null,
+          courierName: cleanCourierName || order.shipment?.courierName || null,
           shipmentStatus: canonicalStatus,
-          shiprocketStatusCode: srRes.status_code ?? 1,
-          rawStatus: srRes.status || 'NEW',
+          shiprocketStatusCode: cleanStatusCode,
+          rawStatus: cleanRawStatus,
           syncStatus: 'SYNCED',
           pickupLocation,
           weight,
@@ -460,9 +478,9 @@ export async function assignCourierAndAwbForOrder(orderId: string, courierId?: n
 
   const awbRes = await assignAwb(shipment.shipmentId, courierId, orderId);
   const awbData = awbRes.response?.data;
-  const awbCode = awbData?.awb_code || '';
-  const assignedCourierId = awbData?.courier_company_id ?? courierId ?? null;
-  const assignedCourierName = awbData?.courier_name ?? null;
+  const awbCode = toOptionalString(awbData?.awb_code) || '';
+  const assignedCourierId = toOptionalInt(awbData?.courier_company_id) ?? toOptionalInt(courierId);
+  const assignedCourierName = toOptionalString(awbData?.courier_name);
   const trackingUrl = awbCode ? `https://shiprocket.co/tracking/${awbCode}` : null;
 
   const updatedShipment = await prisma.shipment.update({
@@ -936,20 +954,11 @@ export async function applyShiprocketWebhookEvent(
         ? 'SCHEDULED'
         : shipment.pickupStatus;
 
-  const courierName =
-    typeof payload.courier_name === 'string' && payload.courier_name
-      ? payload.courier_name
-      : shipment.courierName;
-  const courierId =
-    typeof payload.courier_company_id === 'number'
-      ? payload.courier_company_id
-      : shipment.courierId;
-  const edd =
-    typeof payload.etd === 'string' && payload.etd ? payload.etd : shipment.estimatedDeliveryDate;
+  const courierName = toOptionalString(payload.courier_name) || shipment.courierName;
+  const courierId = toOptionalInt(payload.courier_company_id) ?? shipment.courierId;
+  const edd = toOptionalString(payload.etd) || shipment.estimatedDeliveryDate;
   const pickupScheduledDate =
-    typeof payload.pickup_scheduled_date === 'string' && payload.pickup_scheduled_date
-      ? payload.pickup_scheduled_date
-      : shipment.pickupScheduledDate;
+    toOptionalString(payload.pickup_scheduled_date) || shipment.pickupScheduledDate;
 
   const updatedShipment = await prisma.shipment.update({
     where: { id: shipment.id },

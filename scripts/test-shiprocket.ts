@@ -191,7 +191,9 @@ async function main() {
           shipment_id: 771001,
           status: 'NEW',
           status_code: 1,
-          awb_code: null,
+          awb_code: '',
+          courier_company_id: '',
+          courier_name: '',
         }),
         { status: 200, headers: { 'Content-Type': 'application/json' } }
       );
