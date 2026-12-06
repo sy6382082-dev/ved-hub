@@ -20,7 +20,7 @@ export default async function HomePage() {
         inventory: true,
       },
       orderBy: { createdAt: 'desc' },
-      take: 40,
+      take: 200,
     });
 
     if (rawProducts.length > 0) {

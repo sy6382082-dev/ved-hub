@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 import { prisma } from '@/lib/db';
 
@@ -161,6 +162,10 @@ export async function PUT(
       return prod;
     });
 
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/search');
+
     return NextResponse.json({ success: true, product: updated });
   } catch (error) {
     console.error('[PUT /api/admin/products/[id]]', error);
@@ -207,6 +212,10 @@ export async function DELETE(
     await prisma.product.delete({
       where: { id },
     });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/search');
 
     return NextResponse.json({ success: true, message: 'Product deleted permanently.' });
   } catch (error) {

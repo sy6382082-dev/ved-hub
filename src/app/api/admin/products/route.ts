@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 import { prisma } from '@/lib/db';
 
@@ -212,7 +213,7 @@ export async function POST(req: NextRequest) {
           isActive: status === 'published',
           badge: badge?.trim() || null,
           featured: Boolean(featured),
-          isDemo: true,
+          isDemo: false,
           images: JSON.stringify(images.length > 0 ? images : ['/images/brother-ink-products.jpg']),
           features: JSON.stringify(features),
           specifications: JSON.stringify(specifications),
@@ -230,6 +231,10 @@ export async function POST(req: NextRequest) {
 
       return prod;
     });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/search');
 
     return NextResponse.json({ success: true, product: newProduct });
   } catch (error) {

@@ -17,26 +17,8 @@ export async function GET(req: NextRequest) {
   const brand = searchParams.get('brand');
 
   try {
-    // Enforce active catalog: ensure only active live catalog products and standalone SKU
+    // Ensure Brother multipack SKU is treated as standalone rather than an empty bundle
     try {
-      await prisma.product.updateMany({
-        where: {
-          slug: {
-            notIn: [
-              'brother-bt5000-4-bottle-multipack',
-              'artisan-silver-cuff-bracelet',
-              'bridal-henna-cone-set',
-            ],
-          },
-          isActive: true,
-        },
-        data: {
-          isActive: false,
-          status: 'archived',
-        },
-      });
-
-      // Ensure brother multipack is not treated as a bundle with missing components
       await prisma.product.updateMany({
         where: {
           slug: {

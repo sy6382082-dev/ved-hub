@@ -33,7 +33,10 @@ export default function CategoryPage({ params }: PageProps) {
   const rawSlug = unwrappedParams.slug;
   const slug = rawSlug === 'brother-printer-ink' ? 'printer-ink' : rawSlug;
 
-  const currentCategory = categories.find((c) => c.slug === slug || c.slug === rawSlug);
+  const staticCategory = categories.find((c) => c.slug === slug || c.slug === rawSlug);
+  const [dynamicCategory, setDynamicCategory] = useState<{ name: string; slug: string; description?: string } | null>(null);
+  const [categoryChecked, setCategoryChecked] = useState<boolean>(Boolean(staticCategory));
+  const currentCategory = staticCategory ?? dynamicCategory;
 
   // Filter & Sort state
   const [priceRange, setPriceRange] = useState<string>('all');
@@ -123,6 +126,35 @@ export default function CategoryPage({ params }: PageProps) {
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
+
+  useEffect(() => {
+    if (staticCategory) return;
+    let active = true;
+    fetch('/api/admin/categories')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { categories?: Array<{ name: string; slug: string; description?: string }> } | null) => {
+        if (!active) return;
+        const match = data?.categories?.find((c) => c.slug === slug || c.slug === rawSlug) ?? null;
+        setDynamicCategory(match);
+        setCategoryChecked(true);
+      })
+      .catch(() => {
+        if (active) setCategoryChecked(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [staticCategory, slug, rawSlug]);
+
+  if (!categoryChecked) {
+    return (
+      <div className="min-h-screen bg-[#f1f2f4] py-8 px-4">
+        <div className="max-w-[1440px] mx-auto">
+          <Skeleton className="h-96 w-full rounded-lg" />
+        </div>
+      </div>
+    );
+  }
 
   if (!currentCategory) {
     notFound();
