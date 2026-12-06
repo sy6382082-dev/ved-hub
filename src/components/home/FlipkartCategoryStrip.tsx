@@ -27,7 +27,7 @@ export const FLIPKART_TABS: CategoryTab[] = [
 
 export function FlipkartCategoryStrip({ activeTab, onSelectTab }: FlipkartCategoryStripProps) {
   return (
-    <div className="bg-white border-b border-slate-200 sticky top-16 z-30 shadow-2xs">
+    <div className="bg-white border-b border-slate-200 relative md:sticky md:top-16 z-30 shadow-2xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto scrollbar-none py-2 text-xs font-semibold">
           {FLIPKART_TABS.map((tab) => {

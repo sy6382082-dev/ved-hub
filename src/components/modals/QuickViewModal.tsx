@@ -67,7 +67,7 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
       aria-labelledby="quick-view-title"
     >
       <div
-        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[#e5e5e5] rounded-lg shadow-xl p-6 sm:p-8"
+        className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto bg-white border border-[#e5e5e5] rounded-lg shadow-xl p-4 sm:p-8"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -81,11 +81,11 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 items-start">
           {/* Images Section */}
           <div className="space-y-3">
-            <div className="relative aspect-square w-full rounded-md overflow-hidden bg-[#f5f5f5] border border-[#e5e5e5]">
+            <div className="relative aspect-[4/3] sm:aspect-square w-full rounded-md overflow-hidden bg-white border border-[#e5e5e5] p-2">
               <img
-                src={product.images[selectedImage] || product.images[0]}
+                src={product.images[selectedImage] || product.images[0] || '/images/brother-ink-products.jpg'}
                 alt={product.name}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
               <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1">
                 {product.badge && <Badge variant="default">{product.badge}</Badge>}
@@ -98,13 +98,13 @@ export function QuickViewModal({ product, isOpen, onClose }: QuickViewModalProps
                   <button
                     key={idx}
                     onClick={() => setSelectedImage(idx)}
-                    className={`relative w-14 h-14 rounded overflow-hidden border transition-all shrink-0 ${
+                    className={`relative w-14 h-14 rounded overflow-hidden border bg-white p-1 transition-all shrink-0 ${
                       selectedImage === idx
                         ? 'border-[#171717]'
                         : 'border-[#e5e5e5] opacity-70 hover:opacity-100'
                     }`}
                   >
-                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-cover" />
+                    <img src={img} alt={`Thumbnail ${idx + 1}`} className="w-full h-full object-contain" />
                   </button>
                 ))}
               </div>

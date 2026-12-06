@@ -266,14 +266,14 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
 
               {/* Right Hero Image Card */}
               <div className="shrink-0 md:col-span-5 flex justify-center md:justify-end">
-                <div className="relative w-24 h-24 sm:w-40 sm:h-40 md:w-60 md:h-60 lg:w-72 lg:h-72 rounded-xl sm:rounded-2xl overflow-hidden bg-white/10 backdrop-blur-md p-1.5 sm:p-3 border border-white/20 shadow-xl flex items-center justify-center group">
+                <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-60 md:h-60 lg:w-72 lg:h-72 rounded-xl sm:rounded-2xl overflow-hidden bg-white p-1.5 sm:p-3 border border-white/20 shadow-xl flex items-center justify-center group">
                   <img
                     src={slide.image}
                     alt={slide.title}
-                    className="w-full h-full object-contain rounded-lg sm:rounded-xl drop-shadow-xl group-hover:scale-105 transition-transform duration-300"
+                    className="w-full h-full object-contain rounded-lg sm:rounded-xl group-hover:scale-105 transition-transform duration-300"
                     loading="eager"
                   />
-                  <div className="absolute bottom-1 left-1 right-1 bg-black/80 backdrop-blur-md text-[7px] sm:text-[9px] text-center font-bold text-amber-300 py-0.5 rounded border border-white/10 truncate">
+                  <div className="hidden sm:block absolute bottom-1.5 left-1.5 right-1.5 bg-black/80 backdrop-blur-md text-[9px] text-center font-bold text-amber-300 py-0.5 px-1 rounded border border-white/10 truncate">
                     {slide.cardBadge}
                   </div>
                 </div>

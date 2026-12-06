@@ -35,20 +35,45 @@ export function ProductImageZoom({
   const dragStart = useRef({ x: 0, y: 0, panX: 0, panY: 0 });
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const touchSwipeStartX = useRef<number | null>(null);
+  const modalTouchStart = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
 
-  const activeImage = images[selectedImage] || images[0] || '/images/brother-ink-products.jpg';
+  const safeImages = images.length > 0 ? images : ['/images/brother-ink-products.jpg'];
+  const activeImage = safeImages[selectedImage] || safeImages[0] || '/images/brother-ink-products.jpg';
 
-  // Desktop Hover coordinate calculation
+  const supportsHoverZoom = () =>
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Desktop Hover coordinate calculation (skipped on touch screens)
   const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
+    if (!containerRef.current || !supportsHoverZoom()) return;
     const rect = containerRef.current.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     setLensPos({ x, y });
   }, []);
 
-  const handleMouseEnter = () => setIsHovered(true);
+  const handleMouseEnter = () => {
+    if (supportsHoverZoom()) setIsHovered(true);
+  };
   const handleMouseLeave = () => setIsHovered(false);
+
+  const handleMainTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    setIsHovered(false);
+    touchSwipeStartX.current = e.touches[0].clientX;
+  };
+
+  const handleMainTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchSwipeStartX.current === null || safeImages.length <= 1) return;
+    const diff = touchSwipeStartX.current - e.changedTouches[0].clientX;
+    if (diff > 45) {
+      setSelectedImage((i) => (i + 1) % safeImages.length);
+    } else if (diff < -45) {
+      setSelectedImage((i) => (i - 1 + safeImages.length) % safeImages.length);
+    }
+    touchSwipeStartX.current = null;
+  };
 
   // Keyboard navigation for lightbox
   useEffect(() => {
@@ -94,16 +119,19 @@ export function ProductImageZoom({
         onMouseMove={handleMouseMove}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
+        onTouchStart={handleMainTouchStart}
+        onTouchEnd={handleMainTouchEnd}
         onClick={() => {
+          setIsHovered(false);
           setModalZoom(1);
           setModalPan({ x: 0, y: 0 });
           setLightboxOpen(true);
         }}
-        className="relative aspect-square w-full rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-sm cursor-zoom-in transition-all group"
+        className="relative aspect-[4/3] sm:aspect-square w-full rounded-2xl overflow-hidden bg-white border border-slate-200/90 shadow-sm cursor-zoom-in transition-all group"
       >
         {/* Main Product Image with Magnification */}
         <div
-          className="w-full h-full p-4 flex items-center justify-center transition-transform duration-100 ease-out"
+          className="absolute inset-0 p-2 sm:p-4 flex items-center justify-center transition-transform duration-100 ease-out"
           style={{
             transformOrigin: `${lensPos.x}% ${lensPos.y}%`,
             transform: isHovered ? 'scale(2.3)' : 'scale(1)',
@@ -114,8 +142,43 @@ export function ProductImageZoom({
             src={activeImage}
             alt={productName}
             className="w-full h-full object-contain pointer-events-none transition-transform duration-200"
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (!img.dataset.fallbackApplied) {
+                img.dataset.fallbackApplied = '1';
+                img.src = '/images/brother-ink-products.jpg';
+              }
+            }}
           />
         </div>
+
+        {/* Mobile/Quick Prev-Next arrows when multiple images exist */}
+        {safeImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImage((i) => (i - 1 + safeImages.length) % safeImages.length);
+              }}
+              aria-label="Previous product image"
+              className="absolute left-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-white/90 text-slate-800 border border-slate-200 shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedImage((i) => (i + 1) % safeImages.length);
+              }}
+              aria-label="Next product image"
+              className="absolute right-2 top-1/2 -translate-y-1/2 z-10 p-1.5 rounded-full bg-white/90 text-slate-800 border border-slate-200 shadow-sm sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </>
+        )}
 
         {/* Badges in Top Left */}
         <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5 pointer-events-none">
@@ -166,13 +229,13 @@ export function ProductImageZoom({
       {lightboxOpen && (
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col justify-between animate-fade-in">
           {/* Top Control Bar */}
-          <div className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-white/10 text-white z-20 bg-black/40">
-            <div className="flex items-center gap-2">
-              <span className="text-sm font-bold truncate max-w-xs sm:max-w-md">
+          <div className="flex items-center justify-between px-3 sm:px-6 py-3 border-b border-white/10 text-white z-20 bg-black/40 gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="text-xs sm:text-sm font-bold truncate max-w-[150px] sm:max-w-md">
                 {productName}
               </span>
-              <span className="text-xs text-slate-400">
-                ({selectedImage + 1}/{images.length})
+              <span className="text-[11px] sm:text-xs text-slate-400 shrink-0">
+                ({selectedImage + 1}/{safeImages.length})
               </span>
             </div>
 
@@ -224,14 +287,34 @@ export function ProductImageZoom({
 
           {/* Main Fullscreen Viewer */}
           <div
-            className={`relative flex-1 flex items-center justify-center overflow-hidden p-4 ${
+            className={`relative flex-1 flex items-center justify-center overflow-hidden p-4 touch-none ${
               modalZoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : 'cursor-zoom-in'
             }`}
             onMouseDown={handleMouseDown}
             onMouseMove={handleModalMouseMove}
             onMouseUp={handleMouseUp}
             onMouseLeave={handleMouseUp}
-            onClick={(e) => {
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              modalTouchStart.current = { x: t.clientX, y: t.clientY, panX: modalPan.x, panY: modalPan.y };
+            }}
+            onTouchMove={(e) => {
+              if (!modalTouchStart.current || modalZoom <= 1) return;
+              const t = e.touches[0];
+              setModalPan({
+                x: modalTouchStart.current.panX + (t.clientX - modalTouchStart.current.x),
+                y: modalTouchStart.current.panY + (t.clientY - modalTouchStart.current.y),
+              });
+            }}
+            onTouchEnd={(e) => {
+              if (modalTouchStart.current && modalZoom === 1 && safeImages.length > 1) {
+                const dx = modalTouchStart.current.x - e.changedTouches[0].clientX;
+                if (dx > 45) setSelectedImage((i) => (i + 1) % safeImages.length);
+                else if (dx < -45) setSelectedImage((i) => (i - 1 + safeImages.length) % safeImages.length);
+              }
+              modalTouchStart.current = null;
+            }}
+            onClick={() => {
               if (modalZoom === 1) {
                 setModalZoom(2.5);
               }

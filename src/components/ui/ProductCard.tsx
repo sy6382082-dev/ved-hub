@@ -70,32 +70,42 @@ export function ProductCard({ product }: ProductCardProps) {
 
   return (
     <>
-      <div className="group relative flex flex-col bg-white border border-slate-200 rounded-xl overflow-hidden product-card-motion hover:shadow-xl hover:border-blue-400">
+      <div className="group relative flex flex-col h-full bg-white border border-slate-200 rounded-xl overflow-hidden product-card-motion hover:shadow-xl hover:border-blue-400">
         {/* Product Image Area */}
-        <div className="relative aspect-square w-full bg-slate-50 overflow-hidden border-b border-slate-100 flex items-center justify-center p-3">
-          <Link href={`/product/${product.slug || product.id}`} className="block w-full h-full">
+        <div className="relative aspect-square w-full bg-white overflow-hidden border-b border-slate-100">
+          <Link
+            href={`/product/${product.slug || product.id}`}
+            className="absolute inset-0 flex items-center justify-center p-2 sm:p-3"
+          >
             <img
               src={product.images?.[0] || '/images/brother-ink-products.jpg'}
               alt={product.name}
               className="w-full h-full object-contain object-center group-hover:scale-105 transition-transform duration-300"
-              loading="lazy"
+              loading="eager"
+              onError={(e) => {
+                const img = e.currentTarget;
+                if (!img.dataset.fallbackApplied) {
+                  img.dataset.fallbackApplied = '1';
+                  img.src = '/images/brother-ink-products.jpg';
+                }
+              }}
             />
           </Link>
 
           {/* Badges Overlay */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1 items-start pointer-events-none z-10">
+          <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 flex flex-col gap-1 items-start pointer-events-none z-10 max-w-[85%]">
             {product.badge && (
-              <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-md bg-blue-600 text-white shadow-xs">
+              <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold uppercase tracking-wider rounded-md bg-blue-600 text-white shadow-xs truncate max-w-full">
                 {product.badge}
               </span>
             )}
             {!inStock && (
-              <span className="px-2 py-0.5 text-[10px] uppercase font-bold bg-slate-900 text-white rounded-md shadow-xs">
+              <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] uppercase font-bold bg-slate-900 text-white rounded-md shadow-xs">
                 Out of Stock
               </span>
             )}
             {product.isBundle && (
-              <span className="px-2 py-0.5 text-[10px] font-bold bg-amber-500 text-slate-950 rounded-md shadow-xs">
+              <span className="px-1.5 sm:px-2 py-0.5 text-[9px] sm:text-[10px] font-bold bg-amber-500 text-slate-950 rounded-md shadow-xs">
                 Value Pack
               </span>
             )}
@@ -103,28 +113,29 @@ export function ProductCard({ product }: ProductCardProps) {
 
           {/* Quick View Button */}
           <button
+            type="button"
             onClick={handleQuickView}
             aria-label="Quick view product"
-            className="absolute bottom-2 right-2 p-2 rounded-lg bg-white/95 text-slate-700 hover:text-[#2874f0] border border-slate-200 shadow-sm transition-opacity opacity-0 group-hover:opacity-100 backdrop-blur-xs"
+            className="absolute bottom-1.5 right-1.5 sm:bottom-2 sm:right-2 p-1.5 sm:p-2 rounded-lg bg-white/95 text-slate-700 hover:text-[#2874f0] border border-slate-200 shadow-sm transition-opacity opacity-95 sm:opacity-0 sm:group-hover:opacity-100 backdrop-blur-xs z-10"
           >
-            <Eye className="w-4 h-4" />
+            <Eye className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
           </button>
         </div>
 
         {/* Product Details (Flipkart Design) */}
-        <div className="p-4 flex flex-col flex-1 justify-between gap-3">
-          <div className="space-y-1.5">
+        <div className="p-2.5 sm:p-4 flex flex-col flex-1 justify-between gap-2 sm:gap-3 min-w-0">
+          <div className="space-y-1 sm:space-y-1.5 min-w-0">
             {/* Rating pill + Review count */}
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 bg-[#388e3c] text-white text-xs font-bold px-2 py-0.5 rounded shadow-2xs">
+            <div className="flex items-center flex-wrap gap-1 sm:gap-2">
+              <span className="inline-flex items-center gap-0.5 sm:gap-1 bg-[#388e3c] text-white text-[10px] sm:text-xs font-bold px-1.5 sm:px-2 py-0.5 rounded shadow-2xs">
                 <span>{rating.toFixed(1)}</span>
-                <Star className="w-3 h-3 fill-current" />
+                <Star className="w-2.5 h-2.5 sm:w-3 sm:h-3 fill-current" />
               </span>
-              <span className="text-xs font-medium text-slate-500">
+              <span className="text-[10px] sm:text-xs font-medium text-slate-500">
                 ({reviewCount.toLocaleString()})
               </span>
               {/* Flipkart Assured style badge */}
-              <span className="ml-auto flex items-center gap-1 text-xs font-bold text-[#2874f0] bg-blue-50 px-2 py-0.5 rounded">
+              <span className="ml-auto hidden sm:flex items-center gap-1 text-xs font-bold text-[#2874f0] bg-blue-50 px-2 py-0.5 rounded">
                 <CheckCircle className="w-3.5 h-3.5 text-[#2874f0]" />
                 <span>Assured</span>
               </span>
@@ -132,8 +143,8 @@ export function ProductCard({ product }: ProductCardProps) {
 
             {/* Brand + Name */}
             <Link href={`/product/${product.slug || product.id}`} className="block group-hover:text-[#2874f0] transition-colors">
-              <div className="text-sm text-slate-800 line-clamp-2 leading-relaxed">
-                <strong className="font-bold text-slate-900 mr-1.5">{brandName}</strong>
+              <div className="text-xs sm:text-sm text-slate-800 line-clamp-2 leading-snug sm:leading-relaxed">
+                <strong className="font-bold text-slate-900 mr-1">{brandName}</strong>
                 <span>{product.name}</span>
               </div>
             </Link>
@@ -179,10 +190,10 @@ export function ProductCard({ product }: ProductCardProps) {
             </div>
 
             {/* Delivery Info */}
-            <div className="text-xs font-medium text-slate-500 flex items-center justify-between">
-              <span>{product.price >= 499 ? 'Free Express Delivery' : '+₹49 delivery (Free on ₹499+)'}</span>
-              <span className="text-emerald-700 font-semibold text-xs bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">
-                In Stock
+            <div className="text-[10px] sm:text-xs font-medium text-slate-500 flex items-center justify-between flex-wrap gap-1">
+              <span className="truncate">{product.price >= 499 ? 'Free Delivery' : '+₹49 delivery'}</span>
+              <span className="text-emerald-700 font-semibold text-[10px] sm:text-xs bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200 shrink-0">
+                {inStock ? 'In Stock' : 'Out of Stock'}
               </span>
             </div>
 

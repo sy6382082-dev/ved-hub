@@ -99,6 +99,7 @@ html {
   scroll-behavior: smooth;
   background-color: #ffffff;
   color: #171717;
+  overflow-x: clip;
 }
 
 body {
@@ -108,6 +109,7 @@ body {
   color: #171717;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 /* Scrollbar */
@@ -256,7 +258,7 @@ a.btn:active {
   }
 }
 
-/* Hardware accelerated smooth image rendering */
+/* Ensure product images paint immediately without blank placeholders on mobile */
 img {
-  content-visibility: auto;
+  max-width: 100%;
 }
