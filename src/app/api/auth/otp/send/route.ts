@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
     // Generate random 6-digit OTP
     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
-    saveOtp(cleanEmail, generatedOtp, 300); // 5 minutes TTL
+    await saveOtp(cleanEmail, generatedOtp, 300); // 5 minutes TTL
 
     console.info(`[AUTH OTP] Generated OTP for email: ${cleanEmail}`);
 

@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanOtp = otp.trim();
 
-    const verification = verifyOtp(cleanEmail, cleanOtp);
+    const verification = await verifyOtp(cleanEmail, cleanOtp);
     if (!verification.valid) {
       if (verification.reason === 'EXPIRED') {
         return NextResponse.json(

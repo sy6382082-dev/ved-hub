@@ -83,8 +83,12 @@ export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean;
   const transporter = getSmtpTransporter();
   if (transporter) {
     try {
+      const smtpFrom =
+        opts.from ||
+        process.env.RESEND_FROM_EMAIL ||
+        (process.env.SMTP_USER ? `"${SITE_NAME}" <${process.env.SMTP_USER}>` : fromAddress);
       const info = await transporter.sendMail({
-        from: fromAddress,
+        from: smtpFrom,
         to: opts.to,
         subject: opts.subject,
         html: opts.html,
@@ -92,12 +96,22 @@ export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean;
       });
       return { success: true, id: info.messageId };
     } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'SMTP delivery failed';
       console.error('[sendEmail:SMTP] Error:', err);
-      return { success: false, error: 'SMTP delivery failed' };
+      return { success: false, error: msg };
     }
   }
 
-  // 3. Fallback simulation (dev or testing)
+  // 3. Do not silently report success in production when no email provider is configured
+  if (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) {
+    console.error('[sendEmail] Email delivery provider (RESEND_API_KEY or SMTP) is not configured.');
+    return {
+      success: false,
+      error: 'Email delivery service is not configured yet. Please use password sign-in or contact support.',
+    };
+  }
+
+  // Local development simulation
   console.info(`[EMAIL SIMULATION] To: ${opts.to} | Subject: ${opts.subject}`);
   return { success: true, id: `sim_${Date.now()}` };
 }

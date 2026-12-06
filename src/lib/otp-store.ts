@@ -1,6 +1,8 @@
+import { prisma } from '@/lib/db';
+
 /**
  * src/lib/otp-store.ts
- * In-memory secure OTP storage with automatic TTL expiry and max-attempt guards.
+ * Persistent DB-backed OTP storage for serverless deployments with in-memory fallback.
  */
 
 interface OtpRecord {
@@ -11,38 +13,78 @@ interface OtpRecord {
 
 const otpMap = new Map<string, OtpRecord>();
 
-// Clean expired OTPs every 5 minutes
-if (typeof setInterval !== 'undefined') {
-  setInterval(() => {
-    const now = Date.now();
-    for (const [key, value] of otpMap.entries()) {
-      if (value.expiresAt < now) {
-        otpMap.delete(key);
-      }
-    }
-  }, 5 * 60 * 1000);
-}
-
 function normalizeKey(identifier: string): string {
   return identifier.trim().toLowerCase();
 }
 
-export function saveOtp(identifier: string, otp: string, ttlSeconds = 300): void {
+export async function saveOtp(identifier: string, otp: string, ttlSeconds = 300): Promise<void> {
   const key = normalizeKey(identifier);
+  const cleanOtp = otp.trim();
+  const expiresAtDate = new Date(Date.now() + ttlSeconds * 1000);
+
+  try {
+    await prisma.emailOtp.upsert({
+      where: { id: key },
+      update: {
+        otp: cleanOtp,
+        expiresAt: expiresAtDate,
+        attempts: 0,
+      },
+      create: {
+        id: key,
+        otp: cleanOtp,
+        expiresAt: expiresAtDate,
+        attempts: 0,
+      },
+    });
+    return;
+  } catch (err) {
+    console.warn('[otp-store] Falling back to memory store:', err);
+  }
+
   otpMap.set(key, {
-    otp: otp.trim(),
-    expiresAt: Date.now() + ttlSeconds * 1000,
+    otp: cleanOtp,
+    expiresAt: expiresAtDate.getTime(),
     attempts: 0,
   });
 }
 
-export function verifyOtp(
+export async function verifyOtp(
   identifier: string,
   inputOtp: string
-): { valid: boolean; reason?: 'NOT_FOUND' | 'EXPIRED' | 'TOO_MANY_ATTEMPTS' | 'INCORRECT' } {
+): Promise<{ valid: boolean; reason?: 'NOT_FOUND' | 'EXPIRED' | 'TOO_MANY_ATTEMPTS' | 'INCORRECT' }> {
   const key = normalizeKey(identifier);
-  const record = otpMap.get(key);
+  const cleanInput = inputOtp.trim();
 
+  try {
+    const dbRecord = await prisma.emailOtp.findUnique({ where: { id: key } });
+    if (dbRecord) {
+      if (Date.now() > dbRecord.expiresAt.getTime()) {
+        await prisma.emailOtp.delete({ where: { id: key } }).catch(() => {});
+        return { valid: false, reason: 'EXPIRED' };
+      }
+
+      if (dbRecord.attempts >= 5) {
+        await prisma.emailOtp.delete({ where: { id: key } }).catch(() => {});
+        return { valid: false, reason: 'TOO_MANY_ATTEMPTS' };
+      }
+
+      if (dbRecord.otp === cleanInput) {
+        await prisma.emailOtp.delete({ where: { id: key } }).catch(() => {});
+        return { valid: true };
+      }
+
+      await prisma.emailOtp.update({
+        where: { id: key },
+        data: { attempts: { increment: 1 } },
+      });
+      return { valid: false, reason: 'INCORRECT' };
+    }
+  } catch (err) {
+    console.warn('[otp-store] Falling back to memory verify:', err);
+  }
+
+  const record = otpMap.get(key);
   if (!record) {
     return { valid: false, reason: 'NOT_FOUND' };
   }
@@ -59,7 +101,7 @@ export function verifyOtp(
 
   record.attempts += 1;
 
-  if (record.otp === inputOtp.trim()) {
+  if (record.otp === cleanInput) {
     otpMap.delete(key);
     return { valid: true };
   }

@@ -318,3 +318,13 @@ model ShiprocketAuthToken {
   @@map("shiprocket_auth_tokens")
 }
 
+model EmailOtp {
+  id        String   @id // normalized email address
+  otp       String
+  expiresAt DateTime
+  attempts  Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("email_otps")
+}
+
