@@ -53,6 +53,13 @@ export async function GET(
   }
 }
 
+function optionalTrim(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  if (value === null) return null;
+  if (typeof value !== 'string') return undefined;
+  return value.trim() || null;
+}
+
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -91,27 +98,56 @@ export async function PUT(
       specifications,
     } = body;
 
-    // Check SKU collision with other products
-    if (sku?.trim()) {
-      const collision = await prisma.product.findFirst({
-        where: {
-          sku: sku.trim(),
-          NOT: { id },
-        },
-      });
-      if (collision) {
+    const cleanSku = optionalTrim(sku);
+    const cleanSubCategory = optionalTrim(subCategory);
+    const cleanBadge = optionalTrim(badge);
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanDescription =
+      description === undefined
+        ? undefined
+        : typeof description === 'string'
+        ? description.trim()
+        : '';
+
+    if (categoryId) {
+      const catExists = await prisma.category.findUnique({ where: { id: categoryId } });
+      if (!catExists) {
         return NextResponse.json(
-          { error: `SKU "${sku}" is already assigned to another product.` },
+          { error: 'Selected category no longer exists. Please refresh and choose a valid category.' },
           { status: 400 }
         );
       }
     }
 
+    // Check SKU collision with other products
+    if (cleanSku) {
+      const collision = await prisma.product.findFirst({
+        where: {
+          sku: cleanSku,
+          NOT: { id },
+        },
+      });
+      if (collision) {
+        return NextResponse.json(
+          { error: `SKU "${cleanSku}" is already assigned to another product.` },
+          { status: 400 }
+        );
+      }
+    }
+
+    const parsedPrice = price !== undefined && price !== null && price !== '' ? Number(price) : NaN;
+    const parsedOrigPrice =
+      originalPrice !== undefined && originalPrice !== null && originalPrice !== ''
+        ? Number(originalPrice)
+        : NaN;
+
     const pricePaise =
-      typeof price === 'number' ? Math.round(price * 100) : existing.price;
+      Number.isFinite(parsedPrice) && parsedPrice >= 0
+        ? Math.round(parsedPrice * 100)
+        : existing.price;
     const origPricePaise =
-      typeof originalPrice === 'number'
-        ? Math.round(originalPrice * 100)
+      Number.isFinite(parsedOrigPrice) && parsedOrigPrice >= 0
+        ? Math.round(parsedOrigPrice * 100)
         : existing.originalPrice;
     const discount =
       origPricePaise > pricePaise
@@ -125,21 +161,23 @@ export async function PUT(
       const prod = await tx.product.update({
         where: { id },
         data: {
-          ...(name?.trim() ? { name: name.trim() } : {}),
-          sku: sku !== undefined ? (sku.trim() || null) : existing.sku,
+          ...(cleanName ? { name: cleanName } : {}),
+          ...(cleanSku !== undefined ? { sku: cleanSku } : {}),
           ...(categoryId ? { categoryId } : {}),
-          subCategory: subCategory !== undefined ? (subCategory.trim() || null) : existing.subCategory,
+          ...(cleanSubCategory !== undefined ? { subCategory: cleanSubCategory } : {}),
           price: pricePaise,
           originalPrice: origPricePaise,
           discount,
-          ...(description !== undefined ? { description: description.trim() } : {}),
+          ...(cleanDescription !== undefined ? { description: cleanDescription } : {}),
           status: newStatus,
           isActive,
-          badge: badge !== undefined ? (badge.trim() || null) : existing.badge,
+          ...(cleanBadge !== undefined ? { badge: cleanBadge } : {}),
           featured: featured !== undefined ? Boolean(featured) : existing.featured,
-          ...(images ? { images: JSON.stringify(images) } : {}),
-          ...(features ? { features: JSON.stringify(features) } : {}),
-          ...(specifications ? { specifications: JSON.stringify(specifications) } : {}),
+          ...(Array.isArray(images) ? { images: JSON.stringify(images) } : {}),
+          ...(Array.isArray(features) ? { features: JSON.stringify(features) } : {}),
+          ...(specifications && typeof specifications === 'object'
+            ? { specifications: JSON.stringify(specifications) }
+            : {}),
         },
       });
 
@@ -195,29 +233,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    // If product has historical orders, softly archive it to preserve order history
-    // and remove it from active carts/wishlists so customers cannot check it out.
-    if (product.orderItems.length > 0) {
-      await prisma.$transaction(async (tx) => {
-        await tx.cartItem.deleteMany({ where: { productId: id } });
-        await tx.wishlistItem.deleteMany({ where: { productId: id } });
-        await tx.product.update({
-          where: { id },
-          data: { status: 'archived', isActive: false },
-        });
-      });
-      revalidatePath('/');
-      revalidatePath('/products');
-      revalidatePath('/search');
-      return NextResponse.json({
-        success: true,
-        archived: true,
-        action: 'archived',
-        message: 'Product archived because past orders reference it.',
-      });
-    }
-
-    // Clean dependent cart, wishlist, bundle, and inventory rows before permanent delete
+    // Clean dependent cart, wishlist, bundle, and inventory rows, preserve order item snapshots, and delete product permanently
     await prisma.$transaction(async (tx) => {
       await tx.cartItem.deleteMany({ where: { productId: id } });
       await tx.wishlistItem.deleteMany({ where: { productId: id } });
@@ -225,6 +241,10 @@ export async function DELETE(
         where: {
           OR: [{ bundleProductId: id }, { componentProductId: id }],
         },
+      });
+      await tx.orderItem.updateMany({
+        where: { productId: id },
+        data: { productId: null },
       });
       await tx.inventory.deleteMany({ where: { productId: id } });
       await tx.product.delete({ where: { id } });

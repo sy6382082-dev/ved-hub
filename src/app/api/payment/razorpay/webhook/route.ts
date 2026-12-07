@@ -147,16 +147,17 @@ export async function POST(req: NextRequest) {
         await prisma.$transaction(async (tx) => {
           for (const item of order.items) {
             const prod = item.product;
+            if (!prod) continue;
             if (prod.isBundle && prod.bundleParentItems?.length > 0) {
               for (const bundleItem of prod.bundleParentItems) {
                 const qtyToRestore = item.quantity * bundleItem.quantity;
-                await tx.inventory.update({
+                await tx.inventory.updateMany({
                   where: { productId: bundleItem.componentProductId },
                   data: { stockCount: { increment: qtyToRestore } },
                 });
               }
-            } else {
-              await tx.inventory.update({
+            } else if (item.productId) {
+              await tx.inventory.updateMany({
                 where: { productId: item.productId },
                 data: { stockCount: { increment: item.quantity } },
               });

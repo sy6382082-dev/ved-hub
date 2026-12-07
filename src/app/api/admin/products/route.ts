@@ -159,7 +159,13 @@ export async function POST(req: NextRequest) {
     const parsedPrice = Number(price);
     const parsedOrigPrice = originalPrice ? Number(originalPrice) : NaN;
 
-    if (!name?.trim()) {
+    const cleanName = typeof name === 'string' ? name.trim() : '';
+    const cleanSku = typeof sku === 'string' ? sku.trim() || null : null;
+    const cleanSubCategory = typeof subCategory === 'string' ? subCategory.trim() || null : null;
+    const cleanDescription = typeof description === 'string' ? description.trim() : '';
+    const cleanBadge = typeof badge === 'string' ? badge.trim() || null : null;
+
+    if (!cleanName) {
       return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
     }
     if (!categoryId) {
@@ -184,9 +190,8 @@ export async function POST(req: NextRequest) {
         : 0;
 
     // Generate unique slug
-    let baseSlug = name
+    let baseSlug = cleanName
       .toLowerCase()
-      .trim()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '');
     if (!baseSlug) baseSlug = `product-${Date.now()}`;
@@ -198,33 +203,33 @@ export async function POST(req: NextRequest) {
     }
 
     // Check SKU uniqueness if provided
-    if (sku?.trim()) {
-      const existingSku = await prisma.product.findUnique({ where: { sku: sku.trim() } });
+    if (cleanSku) {
+      const existingSku = await prisma.product.findUnique({ where: { sku: cleanSku } });
       if (existingSku) {
-        return NextResponse.json({ error: `SKU "${sku}" is already in use.` }, { status: 400 });
+        return NextResponse.json({ error: `SKU "${cleanSku}" is already in use.` }, { status: 400 });
       }
     }
 
     const newProduct = await prisma.$transaction(async (tx) => {
       const prod = await tx.product.create({
         data: {
-          name: name.trim(),
+          name: cleanName,
           slug,
-          sku: sku?.trim() || null,
+          sku: cleanSku,
           categoryId,
-          subCategory: subCategory?.trim() || null,
+          subCategory: cleanSubCategory,
           price: pricePaise,
           originalPrice: origPricePaise,
           discount,
-          description: description?.trim() || name.trim(),
+          description: cleanDescription || cleanName,
           status,
           isActive: status === 'published',
-          badge: badge?.trim() || null,
+          badge: cleanBadge,
           featured: Boolean(featured),
           isDemo: false,
-          images: JSON.stringify(images.length > 0 ? images : ['/images/brother-ink-products.jpg']),
-          features: JSON.stringify(features),
-          specifications: JSON.stringify(specifications),
+          images: JSON.stringify(Array.isArray(images) && images.length > 0 ? images : ['/images/brother-ink-products.jpg']),
+          features: JSON.stringify(Array.isArray(features) ? features : []),
+          specifications: JSON.stringify(specifications && typeof specifications === 'object' ? specifications : {}),
         },
       });
 

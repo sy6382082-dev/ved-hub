@@ -101,7 +101,7 @@ export async function GET(
       items: order.items.map((item) => {
         let images: string[] = [];
         try {
-          images = JSON.parse(item.product.images);
+          images = item.product?.images ? JSON.parse(item.product.images) : [];
         } catch {
           images = ['/images/brother-ink-products.jpg'];
         }
@@ -109,9 +109,9 @@ export async function GET(
           id: item.id,
           productId: item.productId,
           productName: item.productName,
-          sku: item.product.sku,
-          slug: item.product.slug,
-          isBundle: item.product.isBundle,
+          sku: item.product?.sku ?? null,
+          slug: item.product?.slug ?? null,
+          isBundle: item.product?.isBundle ?? false,
           image: images[0] || '/images/brother-ink-products.jpg',
           price: item.price / 100,
           quantity: item.quantity,

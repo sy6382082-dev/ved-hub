@@ -63,10 +63,10 @@ export interface AdminProduct {
 
 export interface AdminOrderItem {
   id: string;
-  productId: string;
+  productId: string | null;
   productName: string;
   sku: string | null;
-  slug: string;
+  slug: string | null;
   isBundle: boolean;
   image: string;
   price: number;
@@ -2286,6 +2286,7 @@ export default function AdminDashboardClient({
                   <input
                     type="number"
                     min="1"
+                    step="any"
                     required
                     value={formPrice}
                     onChange={(e) => setFormPrice(Number(e.target.value))}
@@ -2299,7 +2300,8 @@ export default function AdminDashboardClient({
                   </label>
                   <input
                     type="number"
-                    min="1"
+                    min="0"
+                    step="any"
                     value={formOriginalPrice}
                     onChange={(e) => setFormOriginalPrice(Number(e.target.value))}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-900 font-mono outline-none"
@@ -2393,7 +2395,7 @@ export default function AdminDashboardClient({
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                    accept="image/jpeg,image/png,image/webp,image/svg+xml,image/avif,.jfif"
                     multiple
                     onChange={handleMultipleFileUpload}
                     className="hidden"
@@ -2530,7 +2532,7 @@ export default function AdminDashboardClient({
             </p>
 
             <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-800 text-left">
-              ⚠️ If this item has existing customer orders, it will be safely marked as <strong>Archived</strong> to preserve invoice and transaction histories.
+              ⚠️ This permanently deletes the product from your live catalog and admin table. Any historical order/invoice line-item snapshots remain preserved.
             </div>
 
             <div className="flex gap-3 pt-2">

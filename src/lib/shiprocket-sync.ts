@@ -317,7 +317,7 @@ export async function syncOrderToShiprocket(
         shipping_is_billing: true,
         order_items: order.items.map((item) => ({
           name: item.productName.slice(0, 120),
-          sku: item.product?.sku || item.product?.slug || item.productId,
+          sku: item.product?.sku || item.product?.slug || item.productId || item.id,
           units: item.quantity,
           selling_price: Number((item.price / 100).toFixed(2)),
         })),

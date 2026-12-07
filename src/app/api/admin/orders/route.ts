@@ -159,7 +159,7 @@ export async function GET(req: NextRequest) {
         items: order.items.map((i) => {
           let imgs: string[] = [];
           try {
-            imgs = JSON.parse(i.product.images);
+            imgs = i.product?.images ? JSON.parse(i.product.images) : [];
           } catch {
             imgs = ['/images/brother-ink-products.jpg'];
           }
@@ -167,9 +167,9 @@ export async function GET(req: NextRequest) {
             id: i.id,
             productId: i.productId,
             productName: i.productName,
-            sku: i.product.sku,
-            slug: i.product.slug,
-            isBundle: i.product.isBundle,
+            sku: i.product?.sku ?? null,
+            slug: i.product?.slug ?? null,
+            isBundle: i.product?.isBundle ?? false,
             image: imgs[0] || '/images/brother-ink-products.jpg',
             price: i.price / 100,
             quantity: i.quantity,
