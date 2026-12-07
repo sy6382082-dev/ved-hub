@@ -196,21 +196,38 @@ export async function DELETE(
     }
 
     // If product has historical orders, softly archive it to preserve order history
+    // and remove it from active carts/wishlists so customers cannot check it out.
     if (product.orderItems.length > 0) {
-      await prisma.product.update({
-        where: { id },
-        data: { status: 'archived', isActive: false },
+      await prisma.$transaction(async (tx) => {
+        await tx.cartItem.deleteMany({ where: { productId: id } });
+        await tx.wishlistItem.deleteMany({ where: { productId: id } });
+        await tx.product.update({
+          where: { id },
+          data: { status: 'archived', isActive: false },
+        });
       });
+      revalidatePath('/');
+      revalidatePath('/products');
+      revalidatePath('/search');
       return NextResponse.json({
         success: true,
         archived: true,
+        action: 'archived',
         message: 'Product archived because past orders reference it.',
       });
     }
 
-    // Otherwise safe delete
-    await prisma.product.delete({
-      where: { id },
+    // Clean dependent cart, wishlist, bundle, and inventory rows before permanent delete
+    await prisma.$transaction(async (tx) => {
+      await tx.cartItem.deleteMany({ where: { productId: id } });
+      await tx.wishlistItem.deleteMany({ where: { productId: id } });
+      await tx.bundleItem.deleteMany({
+        where: {
+          OR: [{ bundleProductId: id }, { componentProductId: id }],
+        },
+      });
+      await tx.inventory.deleteMany({ where: { productId: id } });
+      await tx.product.delete({ where: { id } });
     });
 
     revalidatePath('/');

@@ -904,13 +904,20 @@ export default function AdminDashboardClient({
         method: 'DELETE',
       });
 
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Failed to delete product');
+      const rawText = await res.text();
+      let data: { error?: string; archived?: boolean; action?: string; message?: string } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        // Non-JSON response fallback
       }
 
-      if (data.action === 'archived') {
-        showToast('success', `Product had active orders. It was safely archived.`);
+      if (!res.ok) {
+        throw new Error(data.error || `Failed to delete product (HTTP ${res.status})`);
+      }
+
+      if (data.archived || data.action === 'archived') {
+        showToast('success', data.message || `Product had active orders. It was safely archived.`);
       } else {
         showToast('success', `Product deleted successfully from catalog.`);
       }
