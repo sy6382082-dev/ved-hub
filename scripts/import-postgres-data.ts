@@ -26,7 +26,24 @@ if (!fs.existsSync(backupPath)) {
 const data = JSON.parse(fs.readFileSync(backupPath, 'utf8'));
 const prisma = new PrismaClient();
 
+const ifEmptyOnly = process.argv.includes('--if-empty');
+const forceReset = process.argv.includes('--force-reset');
+
 async function main() {
+  if (ifEmptyOnly) {
+    const [existingUsers, existingCategories, existingProducts] = await Promise.all([
+      prisma.user.count(),
+      prisma.category.count(),
+      prisma.product.count(),
+    ]);
+    if (existingUsers > 0 || existingCategories > 0 || existingProducts > 0) {
+      console.log(
+        `⏭️  PostgreSQL already initialized (users=${existingUsers}, categories=${existingCategories}, products=${existingProducts}). Skipping data-backup.json import to preserve live catalog & orders.`
+      );
+      return;
+    }
+  }
+
   console.log('🔄 Starting data import into PostgreSQL...');
 
   // 1. Users
@@ -127,14 +144,16 @@ async function main() {
         createdAt: new Date(c.createdAt),
         updatedAt: new Date(c.updatedAt),
       },
-      update: {
-        name: c.name,
-        description: c.description,
-        image: c.image,
-        icon: c.icon,
-        sortOrder: c.sortOrder,
-        isActive: c.isActive,
-      },
+      update: forceReset
+        ? {
+            name: c.name,
+            description: c.description,
+            image: c.image,
+            icon: c.icon,
+            sortOrder: c.sortOrder,
+            isActive: c.isActive,
+          }
+        : {},
     });
   }
 
@@ -168,48 +187,51 @@ async function main() {
         createdAt: new Date(pr.createdAt),
         updatedAt: new Date(pr.updatedAt),
       },
-      update: {
-        name: pr.name,
-        slug: pr.slug,
-        sku: pr.sku,
-        description: pr.description,
-        categoryId: pr.categoryId,
-        subCategory: pr.subCategory,
-        price: pr.price,
-        originalPrice: pr.originalPrice,
-        discount: pr.discount,
-        rating: pr.rating,
-        reviewCount: pr.reviewCount,
-        images: pr.images,
-        features: pr.features,
-        specifications: pr.specifications,
-        badge: pr.badge,
-        featured: pr.featured,
-        isActive: pr.isActive,
-        status: pr.status,
-      },
+      update: forceReset
+        ? {
+            name: pr.name,
+            slug: pr.slug,
+            sku: pr.sku,
+            description: pr.description,
+            categoryId: pr.categoryId,
+            subCategory: pr.subCategory,
+            price: pr.price,
+            originalPrice: pr.originalPrice,
+            discount: pr.discount,
+            rating: pr.rating,
+            reviewCount: pr.reviewCount,
+            images: pr.images,
+            features: pr.features,
+            specifications: pr.specifications,
+            badge: pr.badge,
+            featured: pr.featured,
+            isActive: pr.isActive,
+            status: pr.status,
+          }
+        : {},
     });
   }
 
-  // Clean up any extra products from Postgres (enforce exact 3 products)
-  const validProductIds = data.products.map((p: { id: string }) => p.id);
-  await prisma.inventory.deleteMany({
-    where: { productId: { notIn: validProductIds } },
-  });
-  const deletedExtraProds = await prisma.product.deleteMany({
-    where: { id: { notIn: validProductIds } },
-  });
-  if (deletedExtraProds.count > 0) {
-    console.log(`🧹 Cleaned up ${deletedExtraProds.count} obsolete products from PostgreSQL.`);
-  }
+  // Only prune products/categories not in data-backup.json when --force-reset is explicitly passed
+  if (forceReset) {
+    const validProductIds = data.products.map((p: { id: string }) => p.id);
+    await prisma.inventory.deleteMany({
+      where: { productId: { notIn: validProductIds } },
+    });
+    const deletedExtraProds = await prisma.product.deleteMany({
+      where: { id: { notIn: validProductIds } },
+    });
+    if (deletedExtraProds.count > 0) {
+      console.log(`🧹 Cleaned up ${deletedExtraProds.count} obsolete products from PostgreSQL.`);
+    }
 
-  // Clean up any extra categories from Postgres (enforce exact 3 categories)
-  const validCategoryIds = data.categories.map((c: { id: string }) => c.id);
-  const deletedExtraCats = await prisma.category.deleteMany({
-    where: { id: { notIn: validCategoryIds } },
-  });
-  if (deletedExtraCats.count > 0) {
-    console.log(`🧹 Cleaned up ${deletedExtraCats.count} obsolete categories from PostgreSQL.`);
+    const validCategoryIds = data.categories.map((c: { id: string }) => c.id);
+    const deletedExtraCats = await prisma.category.deleteMany({
+      where: { id: { notIn: validCategoryIds } },
+    });
+    if (deletedExtraCats.count > 0) {
+      console.log(`🧹 Cleaned up ${deletedExtraCats.count} obsolete categories from PostgreSQL.`);
+    }
   }
 
   // 6. Bundle Items
@@ -268,10 +290,12 @@ async function main() {
         createdAt: new Date(o.createdAt),
         updatedAt: new Date(o.updatedAt),
       },
-      update: {
-        status: o.status,
-        paymentStatus: o.paymentStatus,
-      },
+      update: forceReset
+        ? {
+            status: o.status,
+            paymentStatus: o.paymentStatus,
+          }
+        : {},
     });
   }
 
@@ -289,10 +313,12 @@ async function main() {
           quantity: oi.quantity,
           createdAt: new Date(oi.createdAt),
         },
-        update: {
-          quantity: oi.quantity,
-          price: oi.price,
-        },
+        update: forceReset
+          ? {
+              quantity: oi.quantity,
+              price: oi.price,
+            }
+          : {},
       });
     }
   }
@@ -326,9 +352,11 @@ async function main() {
           quantity: ci.quantity,
           addedAt: new Date(ci.addedAt),
         },
-        update: {
-          quantity: ci.quantity,
-        },
+        update: forceReset
+          ? {
+              quantity: ci.quantity,
+            }
+          : {},
       });
     }
   }

@@ -139,8 +139,8 @@ if (isRealPgConnection) {
     const backupPath = path.join(rootDir, 'prisma', 'data-backup.json');
     if (fs.existsSync(backupPath)) {
       try {
-        console.log(`[Prisma-Prepare] Importing products, categories & admin user into PostgreSQL...`);
-        execSync('npx tsx scripts/import-postgres-data.ts', {
+        console.log(`[Prisma-Prepare] Checking PostgreSQL initial seed state...`);
+        execSync('npx tsx scripts/import-postgres-data.ts --if-empty', {
           cwd: rootDir,
           stdio: 'inherit',
           env: {
