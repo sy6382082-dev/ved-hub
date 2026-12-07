@@ -53,10 +53,11 @@ function getSmtpTransporter() {
 export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean; id?: string; error?: string }> {
   const fromAddress =
     opts.from || process.env.RESEND_FROM_EMAIL || `"${SITE_NAME}" <auth@ved-hub.in>`;
+  const preferSmtp = process.env.EMAIL_PROVIDER?.toLowerCase() === 'smtp';
 
-  // 1. Try Resend if configured
-  const resend = getResendClient();
-  if (resend) {
+  const tryResend = async (): Promise<{ success: boolean; id?: string; error?: string } | null> => {
+    const resend = getResendClient();
+    if (!resend) return null;
     try {
       const data = await resend.emails.send({
         from: fromAddress,
@@ -77,15 +78,15 @@ export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean;
       console.error('[sendEmail:Resend] Exception:', msg);
       return { success: false, error: msg };
     }
-  }
+  };
 
-  // 2. Try SMTP fallback
-  const transporter = getSmtpTransporter();
-  if (transporter) {
+  const trySmtp = async (): Promise<{ success: boolean; id?: string; error?: string } | null> => {
+    const transporter = getSmtpTransporter();
+    if (!transporter) return null;
     try {
       const smtpFrom =
         opts.from ||
-        process.env.RESEND_FROM_EMAIL ||
+        process.env.SMTP_FROM_EMAIL ||
         (process.env.SMTP_USER ? `"${SITE_NAME}" <${process.env.SMTP_USER}>` : fromAddress);
       const info = await transporter.sendMail({
         from: smtpFrom,
@@ -100,9 +101,19 @@ export async function sendEmail(opts: EmailOptions): Promise<{ success: boolean;
       console.error('[sendEmail:SMTP] Error:', err);
       return { success: false, error: msg };
     }
-  }
+  };
 
-  // 3. Do not silently report success in production when no email provider is configured
+  // Route based on preferred provider with automatic secondary fallback
+  const primary = preferSmtp ? await trySmtp() : await tryResend();
+  if (primary?.success) return primary;
+
+  const secondary = preferSmtp ? await tryResend() : await trySmtp();
+  if (secondary?.success) return secondary;
+
+  if (primary) return primary;
+  if (secondary) return secondary;
+
+  // Do not silently report success in production when no email provider is configured
   if (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL)) {
     console.error('[sendEmail] Email delivery provider (RESEND_API_KEY or SMTP) is not configured.');
     return {
