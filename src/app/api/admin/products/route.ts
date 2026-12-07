@@ -156,20 +156,28 @@ export async function POST(req: NextRequest) {
       specifications = {},
     } = body;
 
+    const parsedPrice = Number(price);
+    const parsedOrigPrice = originalPrice ? Number(originalPrice) : NaN;
+
     if (!name?.trim()) {
       return NextResponse.json({ error: 'Product name is required' }, { status: 400 });
     }
     if (!categoryId) {
       return NextResponse.json({ error: 'Category is required' }, { status: 400 });
     }
-    if (typeof price !== 'number' || price < 0) {
-      return NextResponse.json({ error: 'Valid price in INR is required' }, { status: 400 });
+    const existingCategory = await prisma.category.findUnique({ where: { id: categoryId } });
+    if (!existingCategory) {
+      return NextResponse.json({ error: 'Selected category no longer exists. Please refresh and choose a valid category.' }, { status: 400 });
+    }
+    if (!Number.isFinite(parsedPrice) || parsedPrice <= 0) {
+      return NextResponse.json({ error: 'Valid selling price in INR is required' }, { status: 400 });
     }
 
-    const pricePaise = Math.round(price * 100);
-    const origPricePaise = originalPrice
-      ? Math.round(originalPrice * 100)
-      : Math.round(price * 100 * 1.25);
+    const pricePaise = Math.round(parsedPrice * 100);
+    const origPricePaise =
+      Number.isFinite(parsedOrigPrice) && parsedOrigPrice > 0
+        ? Math.round(parsedOrigPrice * 100)
+        : Math.round(parsedPrice * 100 * 1.25);
     const discount =
       origPricePaise > pricePaise
         ? Math.round(((origPricePaise - pricePaise) / origPricePaise) * 100)

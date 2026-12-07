@@ -432,6 +432,9 @@ export default function AdminDashboardClient({
       if (res.ok) {
         const data = await res.json();
         if (data.products) setProducts(data.products);
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategoriesList(data.categories);
+        }
       }
     } catch (err) {
       console.error('Failed to refresh products', err);
@@ -527,7 +530,7 @@ export default function AdminDashboardClient({
     setCurrentEditId(null);
     setFormName('');
     setFormSku('');
-    setFormCategoryId(categories[0]?.id || '');
+    setFormCategoryId(categoriesList[0]?.id || categories[0]?.id || '');
     setFormSubCategory('');
     setFormPrice(499);
     setFormOriginalPrice(799);
@@ -551,7 +554,7 @@ export default function AdminDashboardClient({
     setCurrentEditId(p.id);
     setFormName(p.name || '');
     setFormSku(p.sku || '');
-    setFormCategoryId(p.category?.id || categories[0]?.id || '');
+    setFormCategoryId(p.category?.id || categoriesList[0]?.id || categories[0]?.id || '');
     setFormSubCategory(p.subCategory || '');
     setFormPrice(p.price || 0);
     setFormOriginalPrice(p.originalPrice || 0);
@@ -605,20 +608,74 @@ export default function AdminDashboardClient({
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
     for (const f of files) {
       if (!allowedTypes.includes(f.type)) {
-        setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, or WebP.`);
+        setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, WebP, or SVG.`);
         return;
       }
-      if (f.size > 8 * 1024 * 1024) {
-        setFormError(`"${f.name}" exceeds the 8MB size limit.`);
+      if (f.size > 10 * 1024 * 1024) {
+        setFormError(`"${f.name}" exceeds the 10MB size limit.`);
         return;
       }
     }
+
+    // Resize & compress large phone/camera images client-side so Vercel never hits 413 payload limits
+    const compressImageIfNeeded = (file: File): Promise<File> => {
+      if (file.type === 'image/svg+xml' || file.size <= 350 * 1024) {
+        return Promise.resolve(file);
+      }
+      return new Promise((resolve) => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          const maxDim = 1200;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(file);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, width, height);
+          const outMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+          const outExt = outMime === 'image/webp' ? '.webp' : '.jpg';
+          canvas.toBlob(
+            (blob) => {
+              if (!blob || blob.size >= file.size) {
+                resolve(file);
+                return;
+              }
+              const baseName = file.name.replace(/\.[^.]+$/, '') || 'product-photo';
+              resolve(new File([blob], `${baseName}${outExt}`, { type: outMime }));
+            },
+            outMime,
+            0.82
+          );
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          resolve(file);
+        };
+        img.src = objectUrl;
+      });
+    };
 
     setIsUploading(true);
     setFormError('');
 
     try {
-      const uploadPromises = files.map(async (file) => {
+      const uploadPromises = files.map(async (rawFile) => {
+        const file = await compressImageIfNeeded(rawFile);
         // Attempt API upload first
         try {
           const formData = new FormData();
@@ -721,7 +778,13 @@ export default function AdminDashboardClient({
       return;
     }
 
-    if (formPrice <= 0) {
+    const resolvedCategoryId = formCategoryId || categoriesList[0]?.id || categories[0]?.id || '';
+    if (!resolvedCategoryId) {
+      setFormError('Please create or select a category first.');
+      return;
+    }
+
+    if (!Number.isFinite(formPrice) || formPrice <= 0) {
       setFormError('Price must be greater than zero.');
       return;
     }
@@ -745,12 +808,12 @@ export default function AdminDashboardClient({
       const payload = {
         name: formName.trim(),
         sku: formSku.trim() || null,
-        categoryId: formCategoryId,
+        categoryId: resolvedCategoryId,
         subCategory: formSubCategory.trim() || null,
-        price: formPrice,
-        originalPrice: formOriginalPrice || formPrice,
-        stockCount: formStockCount,
-        lowStockAlert: formLowStockAlert,
+        price: Number(formPrice),
+        originalPrice: Number(formOriginalPrice) || Number(formPrice),
+        stockCount: Number.isFinite(formStockCount) ? formStockCount : 0,
+        lowStockAlert: Number.isFinite(formLowStockAlert) ? formLowStockAlert : 5,
         status: formStatus,
         badge: formBadge.trim() || null,
         featured: formFeatured,
@@ -770,17 +833,26 @@ export default function AdminDashboardClient({
         body: JSON.stringify(payload),
       });
 
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: { error?: string; product?: { name?: string } } = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        // Non-JSON response (e.g. 413 Payload Too Large)
+      }
 
       if (!res.ok) {
-        throw new Error(data.error || 'Failed to save product');
+        if (res.status === 413) {
+          throw new Error('Uploaded photos are too large. Please use fewer photos or external image URLs.');
+        }
+        throw new Error(data.error || `Failed to save product (HTTP ${res.status})`);
       }
 
       showToast(
         'success',
         isEditingNew
-          ? `Product "${data.product.name}" created successfully!`
-          : `Product "${data.product.name}" updated successfully!`
+          ? `Product "${data.product?.name || payload.name}" created successfully!`
+          : `Product "${data.product?.name || payload.name}" updated successfully!`
       );
 
       setEditModalOpen(false);
@@ -858,7 +930,7 @@ export default function AdminDashboardClient({
       {/* Toast popup */}
       {toast && (
         <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold animate-slide-up ${
+          className={`fixed bottom-5 left-3 right-3 sm:left-auto sm:right-5 sm:max-w-sm z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs font-semibold animate-slide-up ${
             toast.type === 'success'
               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
               : 'bg-red-50 text-red-800 border-red-200'
@@ -877,7 +949,7 @@ export default function AdminDashboardClient({
         {/* Top Header & Admin Role Badge */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-neutral-200">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
               <BrandLogo size="md" />
               <span className="px-2 py-0.5 rounded-md bg-neutral-100 text-neutral-800 text-[10px] font-bold uppercase tracking-wider flex items-center gap-1 border border-neutral-200">
                 <ShieldCheck className="w-3 h-3" /> Admin Console
@@ -888,7 +960,7 @@ export default function AdminDashboardClient({
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <Link
               href="/"
               className="text-xs font-semibold px-3 py-2 rounded-lg border border-neutral-200 bg-white text-neutral-700 hover:bg-neutral-50 inline-flex items-center gap-1.5 transition-colors"
@@ -1130,7 +1202,7 @@ export default function AdminDashboardClient({
                             className="hover:bg-slate-50/50 transition-colors"
                           >
                             <td className="py-3.5 px-4">
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                                 <div className="w-12 h-12 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                                   <img
                                     src={(Array.isArray(p.images) && p.images[0]) || '/images/brother-ink-products.jpg'}
@@ -1670,7 +1742,7 @@ export default function AdminDashboardClient({
                         return (
                           <tr key={user.id} className="hover:bg-slate-50/50 transition-colors">
                             <td className="py-3 px-4">
-                              <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                                 <div className="w-8 h-8 rounded-full bg-slate-100 border border-slate-200 text-slate-700 font-bold flex items-center justify-center shrink-0 text-xs">
                                   {initials}
                                 </div>
@@ -1821,7 +1893,7 @@ export default function AdminDashboardClient({
               <div className="divide-y divide-slate-100 border border-slate-100 rounded-2xl overflow-hidden p-3 bg-white">
                 {selectedOrderModal.items.map((item) => (
                   <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
                       <div className="w-10 h-10 rounded-xl bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                         <img src={item.image} alt={item.productName} className="w-full h-full object-cover" />
                       </div>
@@ -2114,8 +2186,8 @@ export default function AdminDashboardClient({
       {/* PRODUCT CREATE / EDIT MODAL */}
       {/* ═════════════════════════════════════════════════════════════════════ */}
       {editModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in overflow-y-auto">
-          <div className="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 border border-slate-200 shadow-2xl space-y-6 my-8">
+        <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-2 sm:p-4 bg-slate-950/70 backdrop-blur-xs animate-fade-in overflow-y-auto">
+          <div className="bg-white rounded-3xl max-w-2xl w-full p-5 sm:p-8 border border-slate-200 shadow-2xl space-y-5 my-2 sm:my-8 max-h-[94vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
                 <h3 className="text-lg font-bold text-slate-900">
