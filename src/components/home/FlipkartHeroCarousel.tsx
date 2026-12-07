@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Sparkles, ShieldCheck, Truck, Zap, ShoppingCart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/ui/Toast';
-import { products as fallbackProducts } from '@/data/products';
+import { formatPrice } from '@/lib/utils';
+import type { Product } from '@/types';
 
 interface Slide {
-  id: number;
-  tabKey?: string;
+  id: string;
   badge: string;
   badgeColor: string;
   title: string;
@@ -17,129 +17,105 @@ interface Slide {
   ctaText: string;
   ctaLink: string;
   bgGradient: string;
-  image: string;
+  image?: string;
   accentText: string;
   priceTag?: string;
   mrpTag?: string;
-  productId?: string;
+  product?: Product;
   cardBadge: string;
   featureBadge: string;
 }
 
-const SLIDES: Slide[] = [
-  {
-    id: 1,
-    tabKey: 'all',
-    badge: 'STAR PRODUCT • 4-BOTTLE SET',
-    badgeColor: 'bg-[#0047BA]',
-    title: 'Brother BT5000 4-Bottle Complete Value Set (CMYK)',
-    subtitle:
-      'Genuine OEM 4-Pack: Cyan, Magenta, Yellow & Black. Up to 15,000 pages yield. Flawless OEM ink tank printing with verified real-time stock.',
-    ctaText: 'Buy 4-Bottle Set',
-    ctaLink: '/products/brother-bt5000-4-bottle-multipack',
-    bgGradient: 'from-[#00225e] via-[#0047BA] to-slate-950',
-    image: '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
-    accentText: 'Save ₹1,100 (37% Off) • Free Delivery',
-    priceTag: '₹1,899',
-    mrpTag: '₹2,999',
-    productId: 'brother-bt5000-4-bottle-multipack',
-    cardBadge: '⚡ Brother 4-Bottle Ink Set',
-    featureBadge: '100% Authentic OEM',
-  },
-  {
-    id: 2,
-    tabKey: 'deals',
-    badge: 'MEGA SAVINGS & TOP DEALS',
-    badgeColor: 'bg-rose-600',
-    title: 'Brother Genuine OEM Ink Bottles: BTD60BK & BT5000',
-    subtitle:
-      'Official factory-sealed boxes with tamper-proof security holograms. Japanese OEM dye ink prevents nozzle clogging and protects printheads.',
-    ctaText: 'Shop Brother Set',
-    ctaLink: '/products/brother-bt5000-4-bottle-multipack',
-    bgGradient: 'from-[#0d1f3c] via-[#102a54] to-slate-950',
-    image: '/images/products/brother-bt5000/brother-bt5000-banner-box.jpg',
-    accentText: '37% Off • Free Express Delivery',
-    priceTag: '₹1,899',
-    mrpTag: '₹2,999',
-    cardBadge: '🔥 OEM Inks & Sets',
-    featureBadge: '100% Genuine Supplies',
-  },
-  {
-    id: 3,
-    tabKey: 'bracelets',
-    badge: 'HANDMADE ARTISAN COLLECTION',
-    badgeColor: 'bg-purple-600',
-    title: 'Artisan Handcrafted Silver Cuff Bracelet',
-    subtitle:
-      'Authentic oxidised German silver cuff with intricate Indian heritage engravings. Free-size open cuff adjusts comfortably on all wrist sizes.',
-    ctaText: 'Shop Bracelet',
-    ctaLink: '/products/artisan-silver-cuff-bracelet',
-    bgGradient: 'from-purple-950 via-slate-900 to-indigo-950',
-    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
-    accentText: 'Artisan Crafted • 50% Off',
-    priceTag: '₹499',
-    mrpTag: '₹999',
-    cardBadge: '✨ Handcrafted Heritage',
-    featureBadge: 'Artisan Craftsmanship',
-  },
-  {
-    id: 4,
-    tabKey: 'hand-accessories',
-    badge: '100% NATURAL HERBAL FORMULA',
-    badgeColor: 'bg-emerald-600',
-    title: 'Traditional Bridal Henna Cone Kit (Pack of 6)',
-    subtitle:
-      'Pure organic Rajasthani Sojat Mehendi enriched with eucalyptus oil. Ready to apply with ultra-fine nozzles for flawless designs.',
-    ctaText: 'Shop Henna Kit',
-    ctaLink: '/products/bridal-henna-cone-set',
-    bgGradient: 'from-emerald-950 via-slate-900 to-teal-950',
-    image: 'https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=800&auto=format&fit=crop&q=80',
-    accentText: '40% Off • Best Seller',
-    priceTag: '₹299',
-    mrpTag: '₹499',
-    cardBadge: '🌿 100% Pure & Organic',
-    featureBadge: 'Chemical-Free Stain',
-  },
+const GRADIENTS = [
+  'from-[#00225e] via-[#0047BA] to-slate-950',
+  'from-[#0d1f3c] via-[#102a54] to-slate-950',
+  'from-purple-950 via-slate-900 to-indigo-950',
+  'from-emerald-950 via-slate-900 to-teal-950',
 ];
+
+const BADGE_COLORS = ['bg-[#0047BA]', 'bg-rose-600', 'bg-purple-600', 'bg-emerald-600'];
 
 interface FlipkartHeroCarouselProps {
   activeTab?: string;
+  products: Product[];
 }
 
-export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
+export function FlipkartHeroCarousel({ activeTab, products }: FlipkartHeroCarouselProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const { addToCart } = useCart();
   const { showToast } = useToast();
 
-  // Switch slides automatically when activeTab changes
-  useEffect(() => {
-    if (!activeTab) return;
-    if (activeTab === 'deals') {
-      setCurrentSlide(1);
-    } else if (activeTab === 'budget') {
-      setCurrentSlide(2);
-    } else if (activeTab === 'bracelets') {
-      setCurrentSlide(3);
-    } else {
-      setCurrentSlide(0); // Brother 4-Bottle Set
+  const slides: Slide[] = useMemo(() => {
+    if (!products || products.length === 0) {
+      return [
+        {
+          id: 'welcome',
+          badge: 'VED-HUB OFFICIAL STORE',
+          badgeColor: 'bg-[#0047BA]',
+          title: 'Welcome to VED-HUB',
+          subtitle:
+            'Our catalog is being refreshed with brand-new products. Add items from the Admin Console to display them live here.',
+          ctaText: 'Browse Store',
+          ctaLink: '/search',
+          bgGradient: GRADIENTS[0],
+          accentText: 'Genuine Quality • Pan-India Delivery',
+          cardBadge: 'VED-HUB Store',
+          featureBadge: '100% Authentic Products',
+        },
+      ];
     }
-  }, [activeTab]);
+
+    const prioritized = [...products].sort((a, b) => {
+      if (a.featured && !b.featured) return -1;
+      if (!a.featured && b.featured) return 1;
+      return (b.discount || 0) - (a.discount || 0);
+    });
+
+    return prioritized.slice(0, 4).map((p, idx) => ({
+      id: p.id,
+      badge: p.badge || (p.discount > 0 ? `SAVE ${p.discount}% TODAY` : 'NEW ARRIVAL'),
+      badgeColor: BADGE_COLORS[idx % BADGE_COLORS.length],
+      title: p.name,
+      subtitle:
+        p.description ||
+        `Genuine ${p.name} delivered across India with verified quality and easy 7-day returns.`,
+      ctaText: 'View Product',
+      ctaLink: `/product/${p.slug || p.id}`,
+      bgGradient: GRADIENTS[idx % GRADIENTS.length],
+      image: p.images?.[0] || '/images/brother-ink-products.jpg',
+      accentText:
+        p.discount > 0
+          ? `Save ${formatPrice(Math.max(0, p.originalPrice - p.price))} (${p.discount}% Off) • ${p.price >= 499 ? 'Free Delivery' : 'Fast Dispatch'}`
+          : p.price >= 499
+          ? 'Free Express Delivery Across India'
+          : 'Fast Pan-India Dispatch',
+      priceTag: formatPrice(p.price),
+      mrpTag: p.originalPrice > p.price ? formatPrice(p.originalPrice) : undefined,
+      product: p,
+      cardBadge: p.badge || 'Featured Product',
+      featureBadge: '100% Genuine Quality',
+    }));
+  }, [products]);
+
+  useEffect(() => {
+    setCurrentSlide(0);
+  }, [activeTab, slides.length]);
 
   const nextSlide = useCallback(() => {
-    setCurrentSlide((prev) => (prev + 1) % SLIDES.length);
-  }, []);
+    setCurrentSlide((prev) => (prev + 1) % slides.length);
+  }, [slides.length]);
 
   const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + SLIDES.length) % SLIDES.length);
+    setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
   };
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || slides.length <= 1) return;
     const interval = setInterval(nextSlide, 6000);
     return () => clearInterval(interval);
-  }, [nextSlide, isPaused]);
+  }, [nextSlide, isPaused, slides.length]);
 
   // Touch swipe support for smartphone users
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -147,7 +123,7 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    if (touchStartX === null) return;
+    if (touchStartX === null || slides.length <= 1) return;
     const diff = touchStartX - e.changedTouches[0].clientX;
     if (diff > 45) {
       nextSlide();
@@ -157,16 +133,11 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
     setTouchStartX(null);
   };
 
-  // Quick 1-click cart addition for the 4-Bottle set
-  const handleQuickAdd4Pack = (e: React.MouseEvent) => {
+  const handleQuickAdd = (e: React.MouseEvent, product?: Product) => {
     e.preventDefault();
-    const fourPack = fallbackProducts.find(
-      (p) => p.name.includes('4-Bottle') || p.name.includes('4 bottles')
-    );
-    if (fourPack) {
-      addToCart(fourPack, 1);
-      showToast('Added Brother BT5000 4-Bottle Ink Set to Cart!', 'success');
-    }
+    if (!product) return;
+    addToCart(product, 1);
+    showToast(`Added ${product.name} to Cart!`, 'success');
   };
 
   return (
@@ -182,7 +153,7 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
         className="flex transition-transform duration-700 ease-out"
         style={{ transform: `translateX(-${currentSlide * 100}%)` }}
       >
-        {SLIDES.map((slide) => (
+        {slides.map((slide) => (
           <div
             key={slide.id}
             className={`w-full shrink-0 min-h-[175px] sm:min-h-[240px] md:min-h-[340px] lg:min-h-[380px] bg-gradient-to-r ${slide.bgGradient} flex items-center relative py-3 px-3 sm:py-6 sm:px-6 md:py-8 md:px-10`}
@@ -250,10 +221,9 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
                     <ChevronRight className="w-3 h-3 sm:w-4 sm:h-4" />
                   </Link>
 
-                  {/* 1-Click Buy button specifically for Brother 4-Pack */}
-                  {slide.id === 1 && (
+                  {slide.product && (
                     <button
-                      onClick={handleQuickAdd4Pack}
+                      onClick={(e) => handleQuickAdd(e, slide.product)}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg bg-[#2874f0] hover:bg-[#1264e8] active:bg-[#0c53c4] text-white font-black text-[11px] sm:text-xs md:text-sm shadow-md transition-all cursor-pointer shrink-0"
                     >
                       <ShoppingCart className="w-3 h-3 sm:w-4 sm:h-4" />
@@ -265,54 +235,67 @@ export function FlipkartHeroCarousel({ activeTab }: FlipkartHeroCarouselProps) {
               </div>
 
               {/* Right Hero Image Card */}
-              <div className="shrink-0 md:col-span-5 flex justify-center md:justify-end">
-                <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-60 md:h-60 lg:w-72 lg:h-72 rounded-xl sm:rounded-2xl overflow-hidden bg-white p-1.5 sm:p-3 border border-white/20 shadow-xl flex items-center justify-center group">
-                  <img
-                    src={slide.image}
-                    alt={slide.title}
-                    className="w-full h-full object-contain rounded-lg sm:rounded-xl group-hover:scale-105 transition-transform duration-300"
-                    loading="eager"
-                  />
-                  <div className="hidden sm:block absolute bottom-1.5 left-1.5 right-1.5 bg-black/80 backdrop-blur-md text-[9px] text-center font-bold text-amber-300 py-0.5 px-1 rounded border border-white/10 truncate">
-                    {slide.cardBadge}
+              {slide.image && (
+                <div className="shrink-0 md:col-span-5 flex justify-center md:justify-end">
+                  <div className="relative w-28 h-28 sm:w-40 sm:h-40 md:w-60 md:h-60 lg:w-72 lg:h-72 rounded-xl sm:rounded-2xl overflow-hidden bg-white p-1.5 sm:p-3 border border-white/20 shadow-xl flex items-center justify-center group">
+                    <img
+                      src={slide.image}
+                      alt={slide.title}
+                      className="w-full h-full object-contain rounded-lg sm:rounded-xl group-hover:scale-105 transition-transform duration-300"
+                      loading="eager"
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.dataset.fallbackApplied) {
+                          img.dataset.fallbackApplied = '1';
+                          img.src = '/images/brother-ink-products.jpg';
+                        }
+                      }}
+                    />
+                    <div className="hidden sm:block absolute bottom-1.5 left-1.5 right-1.5 bg-black/80 backdrop-blur-md text-[9px] text-center font-bold text-amber-300 py-0.5 px-1 rounded border border-white/10 truncate">
+                      {slide.cardBadge}
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           </div>
         ))}
       </div>
 
       {/* Prev/Next Buttons (hidden on phone, visible on tablet+) */}
-      <button
-        onClick={prevSlide}
-        aria-label="Previous slide"
-        className="hidden sm:flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-slate-900 items-center justify-center shadow-lg transition-transform active:scale-90 z-20 cursor-pointer"
-      >
-        <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
-      </button>
-
-      <button
-        onClick={nextSlide}
-        aria-label="Next slide"
-        className="hidden sm:flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-slate-900 items-center justify-center shadow-lg transition-transform active:scale-90 z-20 cursor-pointer"
-      >
-        <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
-      </button>
-
-      {/* Dots Indicator */}
-      <div className="absolute bottom-1.5 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
-        {SLIDES.map((_, index) => (
+      {slides.length > 1 && (
+        <>
           <button
-            key={index}
-            onClick={() => setCurrentSlide(index)}
-            aria-label={`Go to slide ${index + 1}`}
-            className={`h-1.5 sm:h-2 rounded-full transition-all cursor-pointer ${
-              currentSlide === index ? 'w-4 sm:w-6 bg-white' : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white/70'
-            }`}
-          />
-        ))}
-      </div>
+            onClick={prevSlide}
+            aria-label="Previous slide"
+            className="hidden sm:flex absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-slate-900 items-center justify-center shadow-lg transition-transform active:scale-90 z-20 cursor-pointer"
+          >
+            <ChevronLeft className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          <button
+            onClick={nextSlide}
+            aria-label="Next slide"
+            className="hidden sm:flex absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white/80 hover:bg-white text-slate-900 items-center justify-center shadow-lg transition-transform active:scale-90 z-20 cursor-pointer"
+          >
+            <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5" />
+          </button>
+
+          {/* Dots Indicator */}
+          <div className="absolute bottom-1.5 sm:bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-20">
+            {slides.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentSlide(index)}
+                aria-label={`Go to slide ${index + 1}`}
+                className={`h-1.5 sm:h-2 rounded-full transition-all cursor-pointer ${
+                  currentSlide === index ? 'w-4 sm:w-6 bg-white' : 'w-1.5 sm:w-2 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }

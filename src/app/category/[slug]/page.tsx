@@ -49,11 +49,9 @@ export default function CategoryPage({ params }: PageProps) {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
 
-  // Data state with immediate fallback population
-  const [products, setProducts] = useState<Product[]>(() =>
-    fallbackProducts.filter((p) => p.category?.toLowerCase() === slug?.toLowerCase())
-  );
-  const [loading, setLoading] = useState(false);
+  // Data state loaded live from API
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchProducts = useCallback(async () => {
@@ -86,13 +84,11 @@ export default function CategoryPage({ params }: PageProps) {
       const res = await fetch(`/api/products?${queryParams.toString()}`);
       if (res.ok) {
         const data = (await res.json()) as { products: Product[] };
-        if (data.products && data.products.length > 0) {
-          setProducts(data.products);
-          return;
-        }
+        setProducts(data.products ?? []);
+        return;
       }
 
-      // Fallback filtering
+      // Fallback filtering only if API request fails
       let fallbackList = fallbackProducts.filter(
         (p) => p.category?.toLowerCase() === slug.toLowerCase()
       );

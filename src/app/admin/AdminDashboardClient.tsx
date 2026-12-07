@@ -605,10 +605,11 @@ export default function AdminDashboardClient({
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'];
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml', 'image/avif'];
+    const allowedExtRe = /\.(jpe?g|png|webp|svg|avif|jfif)$/i;
     for (const f of files) {
-      if (!allowedTypes.includes(f.type)) {
-        setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, WebP, or SVG.`);
+      if (!allowedTypes.includes(f.type) && !allowedExtRe.test(f.name)) {
+        setFormError(`"${f.name}" has an unsupported format. Please upload JPG, PNG, WebP, AVIF, or SVG.`);
         return;
       }
       if (f.size > 10 * 1024 * 1024) {
@@ -619,7 +620,7 @@ export default function AdminDashboardClient({
 
     // Resize & compress large phone/camera images client-side so Vercel never hits 413 payload limits
     const compressImageIfNeeded = (file: File): Promise<File> => {
-      if (file.type === 'image/svg+xml' || file.size <= 350 * 1024) {
+      if (file.type === 'image/svg+xml' || (file.type !== 'image/avif' && file.size <= 350 * 1024 && file.type)) {
         return Promise.resolve(file);
       }
       return new Promise((resolve) => {
@@ -856,7 +857,7 @@ export default function AdminDashboardClient({
       );
 
       setEditModalOpen(false);
-      refreshProducts();
+      await refreshProducts();
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Operation failed';
       setFormError(msg);

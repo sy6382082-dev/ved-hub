@@ -59,14 +59,7 @@ export async function GET(req: NextRequest) {
       if (cat) {
         where.categoryId = cat.id;
       } else {
-        // Fallback to static catalog if category not yet in DB
-        let filtered = fallbackProducts.filter(
-          (p) => p.category?.toLowerCase() === cleanSlug
-        );
-        if (minPrice) filtered = filtered.filter((p) => p.price >= parseFloat(minPrice));
-        if (maxPrice) filtered = filtered.filter((p) => p.price <= parseFloat(maxPrice));
-        if (inStock === 'true') filtered = filtered.filter((p) => p.inStock);
-        return NextResponse.json({ products: filtered });
+        return NextResponse.json({ products: [] });
       }
     }
 

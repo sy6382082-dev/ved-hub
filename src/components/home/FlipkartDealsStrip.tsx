@@ -3,60 +3,14 @@
 import React, { useRef } from 'react';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Zap } from 'lucide-react';
+import { formatPrice } from '@/lib/utils';
+import type { Product } from '@/types';
 
-interface DealItem {
-  id: string;
-  title: string;
-  tag: string;
-  tagColor: string;
-  image: string;
-  link: string;
+interface FlipkartDealsStripProps {
+  products: Product[];
 }
 
-const DEALS: DealItem[] = [
-  {
-    id: '1',
-    title: 'Brother BT5000 4-Bottle Complete Set (CMYK)',
-    tag: '37% Off (₹1,899)',
-    tagColor: 'text-[#388e3c] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
-    link: '/products/brother-bt5000-4-bottle-multipack',
-  },
-  {
-    id: '2',
-    title: 'Brother Official OEM Box & Bottles',
-    tag: 'Save ₹1,100 Today',
-    tagColor: 'text-[#2874f0] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-banner-box.jpg',
-    link: '/products/brother-bt5000-4-bottle-multipack',
-  },
-  {
-    id: '3',
-    title: 'Artisan Handcrafted Silver Cuff Bracelet',
-    tag: '50% Off (₹499)',
-    tagColor: 'text-[#388e3c] font-bold',
-    image: 'https://images.unsplash.com/photo-1611591475806-38ef3e414c71?w=800&auto=format&fit=crop&q=80',
-    link: '/products/artisan-silver-cuff-bracelet',
-  },
-  {
-    id: '4',
-    title: 'Traditional Bridal Henna Cone Kit (Pack of 6)',
-    tag: '40% Off (₹299)',
-    tagColor: 'text-[#388e3c] font-bold',
-    image: 'https://images.unsplash.com/photo-1598560917505-59a3ad559071?w=800&auto=format&fit=crop&q=80',
-    link: '/products/bridal-henna-cone-set',
-  },
-  {
-    id: '5',
-    title: 'Brother BT5000 15,000 Pgs Yield Value Pack',
-    tag: 'Free Express Delivery (₹1,899)',
-    tagColor: 'text-[#2874f0] font-bold',
-    image: '/images/products/brother-bt5000/brother-bt5000-4bottles-white.jpg',
-    link: '/products/brother-bt5000-4-bottle-multipack',
-  },
-];
-
-export function FlipkartDealsStrip() {
+export function FlipkartDealsStrip({ products }: FlipkartDealsStripProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const scroll = (direction: 'left' | 'right') => {
@@ -65,6 +19,12 @@ export function FlipkartDealsStrip() {
       scrollRef.current.scrollBy({ left: offset, behavior: 'smooth' });
     }
   };
+
+  const deals = [...products]
+    .sort((a, b) => (b.discount || 0) - (a.discount || 0))
+    .slice(0, 8);
+
+  if (deals.length === 0) return null;
 
   return (
     <section className="bg-white border-b border-slate-200 py-4 sm:py-6">
@@ -78,7 +38,7 @@ export function FlipkartDealsStrip() {
               Top Deals of the Day
             </h2>
             <span className="hidden sm:inline text-xs font-semibold text-slate-400">
-              | Exclusive App & Web Prices
+              | Live Storefront Offers
             </span>
           </div>
 
@@ -111,24 +71,35 @@ export function FlipkartDealsStrip() {
           ref={scrollRef}
           className="flex items-stretch gap-3 sm:gap-4 overflow-x-auto scrollbar-none pb-2 pt-1"
         >
-          {DEALS.map((deal) => (
+          {deals.map((prod) => (
             <Link
-              key={deal.id}
-              href={deal.link}
+              key={prod.id}
+              href={`/product/${prod.slug || prod.id}`}
               className="flex flex-col w-40 sm:w-48 shrink-0 bg-white border border-slate-200 rounded-xl p-3 hover:shadow-md hover:border-blue-400 transition-all group"
             >
-              <div className="relative aspect-square w-full rounded-lg bg-slate-50 overflow-hidden mb-2.5 p-2 flex items-center justify-center">
+              <div className="relative aspect-square w-full rounded-lg bg-white overflow-hidden mb-2.5 p-2 flex items-center justify-center">
                 <img
-                  src={deal.image}
-                  alt={deal.title}
+                  src={prod.images?.[0] || '/images/brother-ink-products.jpg'}
+                  alt={prod.name}
                   className="w-full h-full object-contain group-hover:scale-105 transition-transform duration-200"
-                  loading="lazy"
+                  loading="eager"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (!img.dataset.fallbackApplied) {
+                      img.dataset.fallbackApplied = '1';
+                      img.src = '/images/brother-ink-products.jpg';
+                    }
+                  }}
                 />
               </div>
               <div className="text-xs font-semibold text-slate-800 line-clamp-1 group-hover:text-[#2874f0] transition-colors">
-                {deal.title}
+                {prod.name}
               </div>
-              <div className={`text-xs mt-0.5 ${deal.tagColor}`}>{deal.tag}</div>
+              <div className="text-xs mt-0.5 text-[#388e3c] font-bold">
+                {prod.discount > 0
+                  ? `${prod.discount}% Off (${formatPrice(prod.price)})`
+                  : formatPrice(prod.price)}
+              </div>
             </Link>
           ))}
         </div>

@@ -63,15 +63,6 @@ export async function GET(
     }
 
     if (!product) {
-      const fallback = fallbackProducts.find((p) => p.id === id || p.slug === id);
-      if (fallback) {
-        return NextResponse.json({
-          product: {
-            ...fallback,
-            slug: fallback.slug || fallback.id,
-          },
-        });
-      }
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 

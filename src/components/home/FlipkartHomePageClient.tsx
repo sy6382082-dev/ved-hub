@@ -21,9 +21,13 @@ import type { Product } from '@/types';
 
 interface FlipkartHomePageClientProps {
   initialProducts: Product[];
+  categories?: Array<{ slug: string; name: string }>;
 }
 
-export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClientProps) {
+export function FlipkartHomePageClient({
+  initialProducts,
+  categories = [],
+}: FlipkartHomePageClientProps) {
   const [activeTab, setActiveTab] = useState('all');
   const catalogRef = useRef<HTMLElement>(null);
 
@@ -36,99 +40,73 @@ export function FlipkartHomePageClient({ initialProducts }: FlipkartHomePageClie
     }
   };
 
-  // Filter products based on selected Category tab
+  // Filter products based on selected Category or smart tab
   const filteredProducts = useMemo(() => {
     switch (activeTab) {
-      case 'printer-ink':
-        return initialProducts.filter(
-          (p) =>
-            p.category === 'printer-ink' ||
-            p.name.toLowerCase().includes('ink') ||
-            p.name.toLowerCase().includes('brother') ||
-            p.name.toLowerCase().includes('bottle')
-        );
-      case 'bracelets':
-        return initialProducts.filter(
-          (p) =>
-            p.category === 'bracelets' ||
-            p.name.toLowerCase().includes('bracelet') ||
-            p.name.toLowerCase().includes('bangle')
-        );
-      case 'hand-accessories':
-        return initialProducts.filter(
-          (p) =>
-            p.category === 'hand-accessories' ||
-            p.name.toLowerCase().includes('glove') ||
-            p.name.toLowerCase().includes('henna') ||
-            p.name.toLowerCase().includes('nail') ||
-            p.name.toLowerCase().includes('ring')
-        );
-      case 'bundles':
-        return initialProducts.filter(
-          (p) =>
-            p.isBundle ||
-            p.name.toLowerCase().includes('pack') ||
-            p.name.toLowerCase().includes('set') ||
-            p.name.toLowerCase().includes('bundle')
-        );
+      case 'all':
+        return initialProducts;
       case 'deals':
         return initialProducts.filter(
-          (p) => p.discount >= 30 || p.isBundle || p.badge === 'Sale'
+          (p) => p.discount >= 20 || p.isBundle || p.badge === 'Sale'
         );
       case 'bestsellers':
         return initialProducts.filter(
-          (p) => p.badge === 'Best Seller' || p.badge === 'Trending' || p.rating >= 4.4
+          (p) => p.badge === 'Best Seller' || p.badge === 'Trending' || p.featured || p.rating >= 4.4
         );
       case 'budget':
-        // Under ₹499 (includes all BT5000 Cyan, Magenta, Yellow bottles at 499 & Epson at 349/399)
         return initialProducts.filter((p) => p.price <= 499);
       default:
-        // 'For You': Show all, with Brother 4-Bottle Set at the very front
-        return [...initialProducts].sort((a, b) => {
-          if (a.id.includes('brother') || a.slug?.includes('brother')) return -1;
-          if (b.id.includes('brother') || b.slug?.includes('brother')) return 1;
-          return 0;
-        });
+        return initialProducts.filter(
+          (p) => p.category?.toLowerCase() === activeTab.toLowerCase()
+        );
     }
   }, [activeTab, initialProducts]);
 
   const tabTitle = useMemo(() => {
     switch (activeTab) {
-      case 'printer-ink':
-        return 'Brother OEM & High-Yield Printer Inks';
-      case 'bracelets':
-        return 'Handcrafted Bangles & Artisan Bracelets';
-      case 'hand-accessories':
-        return 'Hand Accessories, Henna & Care Kits';
-      case 'bundles':
-        return 'Brother 4-Bottle Complete Sets & Multi-Packs';
       case 'deals':
-        return 'Top Deals • Min. 30% - 48% Off OEM Inks';
+        return 'Top Deals & Special Discounts';
       case 'bestsellers':
         return 'Best Selling Items on VED-HUB';
       case 'budget':
-        return 'Budget Corner • Genuine Inks Under ₹499';
-      default:
-        return 'Featured Collection • Brother OEM Inks & Essentials';
+        return 'Budget Corner • Items Under ₹499';
+      case 'all':
+        return 'Featured Storefront Collection';
+      default: {
+        const match = categories.find((c) => c.slug === activeTab);
+        return match ? match.name : activeTab.replace(/-/g, ' ');
+      }
     }
-  }, [activeTab]);
+  }, [activeTab, categories]);
+
+  const hasBrotherProduct = useMemo(
+    () =>
+      initialProducts.some(
+        (p) => p.slug?.toLowerCase().includes('brother') || p.name.toLowerCase().includes('brother')
+      ),
+    [initialProducts]
+  );
 
   return (
     <div className="flex flex-col w-full bg-slate-50 min-h-screen">
       {/* 1. Flipkart-style Top Category Tab Strip */}
-      <FlipkartCategoryStrip activeTab={activeTab} onSelectTab={handleSelectTab} />
+      <FlipkartCategoryStrip
+        activeTab={activeTab}
+        onSelectTab={handleSelectTab}
+        categories={categories}
+      />
 
-      {/* 2. Hero Promotional Carousel featuring Brother 4-Bottle Ink Set */}
-      <FlipkartHeroCarousel activeTab={activeTab} />
+      {/* 2. Hero Promotional Carousel driven by live DB products */}
+      <FlipkartHeroCarousel activeTab={activeTab} products={initialProducts} />
 
       {/* 3. Top Deals of the Day Carousel Strip */}
-      <FlipkartDealsStrip />
+      <FlipkartDealsStrip products={initialProducts} />
 
       {/* 4. Flipkart "Interesting Finds" Festive Section */}
       <FlipkartInterestingFinds products={initialProducts} />
 
-      {/* 4.5 Official Brother Brand Advertisement Banner */}
-      <BrotherBrandAdBanner />
+      {/* 4.5 Official Brother Brand Advertisement Banner (shown only when Brother product is active) */}
+      {hasBrotherProduct && <BrotherBrandAdBanner />}
 
       {/* 5. Main Catalog Grid (Responsive to Active Tab) */}
       <section ref={catalogRef} className="py-8 sm:py-12 bg-white border-b border-slate-200 scroll-mt-28">
