@@ -34,4 +34,4 @@ export const SOCIAL_LINKS = {
   youtube: 'https://youtube.com/vedhub_in',
 };
 
-export const STORE_PROMISE = '100% Genuine Supplies • Insured Express Dispatch Across India • 7-Day Replacement Guarantee';
+export const STORE_PROMISE = '100% Genuine Supplies • Pan-India Express Dispatch • Cash on Delivery Available';

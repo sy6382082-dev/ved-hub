@@ -6,7 +6,7 @@ import {
   ShieldCheck,
   CreditCard,
   Truck,
-  RotateCcw,
+  Banknote,
   AlertTriangle,
   ChevronRight,
   Scale,
@@ -74,11 +74,11 @@ export default function TermsPage() {
 
           <div className="p-4 rounded-xl border border-[#e5e5e5] bg-[#fafafa] space-y-1">
             <div className="flex items-center gap-2 font-bold text-xs text-[#171717]">
-              <RotateCcw className="w-4 h-4 text-blue-600 shrink-0" />
-              <span>7-Day Return Guarantee</span>
+              <Banknote className="w-4 h-4 text-blue-600 shrink-0" />
+              <span>Pan-India Dispatch &amp; COD</span>
             </div>
             <p className="text-[11px] text-[#737373] leading-relaxed">
-              Clear replacement and refund coverage for damaged, defective, or incorrect shipments delivered across India.
+              Fast courier delivery across India with Cash on Delivery and secure Razorpay online checkout options.
             </p>
           </div>
 
@@ -180,19 +180,19 @@ export default function TermsPage() {
             </p>
           </section>
 
-          {/* Section 6: Returns, Replacements & Refunds */}
+          {/* Section 6: Cancellations & Store Policy */}
           <section className="space-y-3 pt-4 border-t border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#f5f5f5] text-[#171717] text-xs font-bold flex items-center justify-center">6</span>
-              <span>7-Day Return &amp; Refund Guarantee</span>
+              <span>Cancellations &amp; Transit Support</span>
             </h2>
             <p>
-              We offer a transparent 7-day return policy from the date of package delivery. If you receive a product that is damaged in transit, defective, or mismatching your order:
+              Orders can be cancelled before dispatch directly from your Account Orders page. All delivered items are subject to our shipping and store support terms.
             </p>
             <p>
-              Please notify us within 7 days of delivery. For full details on return eligibility, pickup procedures, and refund timelines, please review our comprehensive{' '}
+              For full details on courier delivery, Cash on Delivery, pre-dispatch cancellations, and transit damage support, please review our{' '}
               <Link href="/return-policy" className="text-blue-700 underline font-semibold">
-                Return &amp; Refund Policy
+                Shipping &amp; Store Policy
               </Link>.
             </p>
           </section>

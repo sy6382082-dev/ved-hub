@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { ArrowRight, ShieldCheck, Truck, RotateCcw } from 'lucide-react';
+import { ArrowRight, ShieldCheck, Truck, Banknote } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export function HeroBanner() {
@@ -59,8 +59,8 @@ export function HeroBanner() {
                 <span>100% genuine products</span>
               </div>
               <div className="flex items-center gap-2">
-                <RotateCcw className="w-4 h-4 text-[#171717] shrink-0" />
-                <span>Hassle-free 7-day returns</span>
+                <Banknote className="w-4 h-4 text-[#171717] shrink-0" />
+                <span>Cash on Delivery available</span>
               </div>
             </div>
           </div>

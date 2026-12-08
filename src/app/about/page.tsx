@@ -152,9 +152,9 @@ export default function AboutPage() {
               <div className="w-9 h-9 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
                 <HeartHandshake className="w-4 h-4" />
               </div>
-              <h3 className="text-xs font-bold text-[#171717]">7-Day Return Guarantee</h3>
+              <h3 className="text-xs font-bold text-[#171717]">Cash on Delivery &amp; Fast Support</h3>
               <p className="text-[11px] text-[#737373] leading-relaxed">
-                Clear, hassle-free returns or replacements if any package arrives damaged or defective.
+                Convenient COD and online checkout options backed by responsive Mumbai support for every order.
               </p>
             </div>
           </div>

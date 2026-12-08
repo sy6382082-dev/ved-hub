@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   ChevronRight,
   Truck,
-  RotateCcw,
+  Banknote,
 } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/lib/utils';
@@ -238,8 +238,8 @@ export default function CartPage() {
                   <span>Secure SSL Checkout</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <RotateCcw className="w-3.5 h-3.5 text-[#171717] shrink-0" />
-                  <span>7-Day Return Guarantee (From Delivery)</span>
+                  <Banknote className="w-3.5 h-3.5 text-[#171717] shrink-0" />
+                  <span>Pan-India Express Dispatch &amp; COD Available</span>
                 </div>
               </div>
             </div>

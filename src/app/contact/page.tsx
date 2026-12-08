@@ -323,8 +323,8 @@ export default function ContactPage() {
                 >
                   <RotateCcw className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-[#171717]">7-Day Returns &amp; Refunds</div>
-                    <div className="text-[11px] text-[#737373]">Read our clear replacement guidelines</div>
+                    <div className="font-semibold text-[#171717]">Shipping &amp; Cancellations</div>
+                    <div className="text-[11px] text-[#737373]">Read our dispatch, COD &amp; order policies</div>
                   </div>
                 </Link>
 

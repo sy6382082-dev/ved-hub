@@ -2,12 +2,10 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
-  RotateCcw,
-  Calendar,
+  Truck,
+  Banknote,
   PackageCheck,
   CreditCard,
-  AlertCircle,
-  HelpCircle,
   Mail,
   Phone,
   Clock,
@@ -25,9 +23,9 @@ import {
 } from '@/lib/constants';
 
 export const metadata: Metadata = {
-  title: `Return & Refund Policy | ${SITE_NAME}`,
+  title: `Shipping, Cancellation & Store Policy | ${SITE_NAME}`,
   description:
-    'Read the official 7-day return and refund policy for VED-HUB. Clear guidelines on returns, replacements, inspection, and refund processing timelines.',
+    'Read the official shipping, Cash on Delivery, cancellation, and customer support policy for VED-HUB.',
 };
 
 export default function ReturnPolicyPage() {
@@ -40,20 +38,20 @@ export default function ReturnPolicyPage() {
             Home
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#171717] font-medium">Return &amp; Refund Policy</span>
+          <span className="text-[#171717] font-medium">Shipping &amp; Store Policy</span>
         </nav>
 
         {/* Page Header */}
         <div className="space-y-3 pb-6 border-b border-[#e5e5e5]">
           <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-[#f5f5f5] border border-[#e5e5e5] text-xs font-medium text-[#737373]">
-            <RotateCcw className="w-3.5 h-3.5 text-[#171717]" />
-            <span>7-Day Return Guarantee</span>
+            <Truck className="w-3.5 h-3.5 text-[#171717]" />
+            <span>Pan-India Express Dispatch &amp; Cash on Delivery</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#171717]">
-            Return &amp; Refund Policy
+            Shipping, Cancellation &amp; Store Policy
           </h1>
           <p className="text-xs sm:text-sm text-[#737373] leading-relaxed max-w-2xl">
-            At {SITE_NAME}, we want you to shop with complete confidence. Below is our transparent 7-day return, replacement, and refund policy applicable to all orders delivered in India.
+            At {SITE_NAME}, we focus on fast pan-India dispatch, genuine quality-verified supplies, and convenient Cash on Delivery &amp; online payments.
           </p>
           <div className="text-[11px] text-[#737373] pt-1">
             Effective Date: October 2026 • Applicable domain: <span className="font-mono text-[#171717]">ved-hub.in</span>
@@ -64,41 +62,41 @@ export default function ReturnPolicyPage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-lg bg-[#fafafa] border border-[#e5e5e5] space-y-2">
             <div className="flex items-center gap-2 text-[#171717]">
-              <Calendar className="w-4 h-4" />
-              <h3 className="font-semibold text-xs uppercase tracking-wider">7-Day Window</h3>
+              <Truck className="w-4 h-4" />
+              <h3 className="font-semibold text-xs uppercase tracking-wider">Express Dispatch</h3>
             </div>
             <p className="text-xs text-[#737373] leading-relaxed">
-              Counted strictly from the actual delivery date recorded by the courier partner.
+              Pan-India courier shipping with live tracking from dispatch to doorstep delivery.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-lg bg-[#fafafa] border border-[#e5e5e5] space-y-2">
+            <div className="flex items-center gap-2 text-[#171717]">
+              <Banknote className="w-4 h-4" />
+              <h3 className="font-semibold text-xs uppercase tracking-wider">Cash on Delivery</h3>
+            </div>
+            <p className="text-xs text-[#737373] leading-relaxed">
+              Pay conveniently via COD on eligible pin codes or UPI, cards, and net banking.
             </p>
           </div>
 
           <div className="p-4 rounded-lg bg-[#fafafa] border border-[#e5e5e5] space-y-2">
             <div className="flex items-center gap-2 text-[#171717]">
               <PackageCheck className="w-4 h-4" />
-              <h3 className="font-semibold text-xs uppercase tracking-wider">Original Condition</h3>
+              <h3 className="font-semibold text-xs uppercase tracking-wider">Verified Packing</h3>
             </div>
             <p className="text-xs text-[#737373] leading-relaxed">
-              Items must be unused, undamaged, with intact packaging, seals, and original invoice.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-lg bg-[#fafafa] border border-[#e5e5e5] space-y-2">
-            <div className="flex items-center gap-2 text-[#171717]">
-              <ShieldCheck className="w-4 h-4" />
-              <h3 className="font-semibold text-xs uppercase tracking-wider">Quality Inspection</h3>
-            </div>
-            <p className="text-xs text-[#737373] leading-relaxed">
-              Refunds are issued after the returned package is received and verified at our warehouse.
+              Every order is inspected and packed in tamper-resistant protective packaging.
             </p>
           </div>
 
           <div className="p-4 rounded-lg bg-[#fafafa] border border-[#e5e5e5] space-y-2">
             <div className="flex items-center gap-2 text-[#171717]">
               <CreditCard className="w-4 h-4" />
-              <h3 className="font-semibold text-xs uppercase tracking-wider">5–7 Day Refunds</h3>
+              <h3 className="font-semibold text-xs uppercase tracking-wider">Pre-Ship Cancel</h3>
             </div>
             <p className="text-xs text-[#737373] leading-relaxed">
-              Processed back to the original payment source via Razorpay / direct bank transfer.
+              Cancel free before dispatch; prepaid cancellations refund within 5–7 business days.
             </p>
           </div>
         </div>
@@ -109,18 +107,18 @@ export default function ReturnPolicyPage() {
           <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">1</span>
-              7-Day Return Eligibility Period
+              Pan-India Express Dispatch &amp; Delivery Timelines
             </h2>
             <p>
-              Customers may request a return or exchange for any eligible product within <strong>7 calendar days</strong> of receiving their shipment.
+              Orders of <strong>₹499 and above</strong> qualify for Free Express Delivery across India. Orders under ₹499 carry a flat ₹49 shipping fee.
             </p>
             <div className="p-3.5 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-xs space-y-1.5 text-[#171717]">
               <p className="font-semibold flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4 text-[#171717]" />
-                Important: Starts from Actual Delivery Date
+                Standard Delivery Window
               </p>
               <p className="text-[#737373]">
-                The 7-day period begins on the day our courier partner updates your order tracking status to <strong>&ldquo;Delivered&rdquo;</strong>, not the date the order was placed or dispatched. Return requests received after the 7-day window expires cannot be accepted.
+                Deliveries typically arrive within <strong>2 to 4 business days</strong> in metro cities and <strong>4 to 7 business days</strong> across other serviceable PIN codes in India. Live tracking is available inside your Account Orders page.
               </p>
             </div>
           </section>
@@ -129,66 +127,33 @@ export default function ReturnPolicyPage() {
           <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">2</span>
-              Product Condition &amp; Packaging Requirements
+              Cash on Delivery (COD) &amp; Online Payments
             </h2>
             <p>
-              To qualify for a refund or replacement, returned products must meet all the following conditions:
+              We accept <strong>Cash on Delivery (COD)</strong> on serviceable Indian PIN codes as well as encrypted online payments via <strong>Razorpay</strong> (UPI, credit/debit cards, and net banking).
             </p>
             <ul className="list-disc pl-5 space-y-1.5">
               <li>
-                <strong>Unused &amp; Undamaged:</strong> The item must show no signs of usage, scratches, wear, or physical alteration.
+                <strong>COD Handover:</strong> Please pay the exact order total via cash or courier UPI at the time of delivery.
               </li>
               <li>
-                <strong>Original Packaging:</strong> Products must be inside their original manufacturer packaging, including outer boxes, internal trays, and protective sleeves.
-              </li>
-              <li>
-                <strong>Accessories &amp; Tags:</strong> All tags, labels, barcodes, user manuals, warranty cards, and bundled accessories must be present and untampered.
-              </li>
-              <li>
-                <strong>Invoice:</strong> A copy of the original physical tax invoice or packaging slip must accompany the return parcel.
+                <strong>Genuine Supplies:</strong> Every product is packed factory-sealed and checked before courier handover.
               </li>
             </ul>
-
-            <div className="pt-2">
-              <h3 className="font-semibold text-xs text-[#171717] uppercase tracking-wider mb-2">
-                Category-Specific Guidelines
-              </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="p-3 rounded border border-[#e5e5e5] bg-white space-y-1">
-                  <span className="font-semibold text-[#171717] block">Printer Supplies &amp; Ink Bottles</span>
-                  <p className="text-[#737373]">
-                    OEM ink bottles and cartridges must remain 100% factory sealed with original holographic tamper-evident seals intact. Unsealed, opened, or used ink bottles cannot be returned due to transit leakage and chemical contamination hazards.
-                  </p>
-                </div>
-                <div className="p-3 rounded border border-[#e5e5e5] bg-white space-y-1">
-                  <span className="font-semibold text-[#171717] block">Jewellery &amp; Accessories</span>
-                  <p className="text-[#737373]">
-                    Bracelets and hand accessories must be unworn, free of perfume/water exposure, and returned in their original packaging pouch with authenticity tags attached.
-                  </p>
-                </div>
-              </div>
-            </div>
           </section>
 
           {/* Section 3 */}
           <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">3</span>
-              Damaged, Defective, or Incorrect Deliveries
+              Order Cancellations Before Dispatch
             </h2>
             <p>
-              We stand firmly behind the authenticity and quality of every product we deliver. In the rare event that an item arrives:
-            </p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>Physically damaged or leaking during shipment</li>
-              <li>Defective or non-functional upon initial unboxing</li>
-              <li>Incorrect product, model, color, or variant delivered</li>
-            </ul>
-            <p>
-              Please notify our customer care team within the <strong>7-day window</strong> (ideally within 48 hours of delivery) with photos or an unboxing video showing the shipping label, packaging, and defect.
-            </p>
-            <p>
-              Once verified by our support staff, we will schedule a free reverse pickup and offer you your choice of an <strong>immediate replacement dispatch</strong> or a <strong>100% refund</strong>.
+              You can cancel your order free of charge at any time before it is dispatched by visiting your{' '}
+              <Link href="/account/orders" className="text-[#171717] underline font-medium">
+                Account Orders
+              </Link>{' '}
+              page. Once an order has been handed over to the courier and marked shipped, it cannot be cancelled online.
             </p>
           </section>
 
@@ -196,21 +161,10 @@ export default function ReturnPolicyPage() {
           <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">4</span>
-              Inspection Before Refund Approval
+              Transit Damage &amp; Order Support
             </h2>
             <p>
-              Refunds are <strong>not automatically approved</strong> upon submitting a return request. 
-            </p>
-            <p>
-              All returned parcels are transported by our logistics partners to our verification warehouse. Our quality assurance team inspects the item within <strong>24 to 48 hours of arrival</strong> to verify that:
-            </p>
-            <ul className="list-disc pl-5 space-y-1">
-              <li>The serial number, batch code, or SKU matches the original dispatch record.</li>
-              <li>All original contents, accessories, and documentation are included.</li>
-              <li>There is no unauthorized disassembly, damage, or seal tampering.</li>
-            </ul>
-            <p>
-              Upon successful physical inspection approval, your refund is instantly initiated in our payment gateway. If an item fails inspection (e.g. damaged through customer misuse, missing parts, or unsealed consumable), it will be returned to the customer and no refund will be issued.
+              All sales are final once delivered. If a shipment arrives physically damaged, leaking, or with missing items from transit, please contact our support team within <strong>48 hours of delivery</strong> with your Order ID, clear parcel photos, and an unboxing video so our team can assist you.
             </p>
           </section>
 
@@ -218,12 +172,11 @@ export default function ReturnPolicyPage() {
           <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
               <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">5</span>
-              Refund Method &amp; Processing Timelines
+              Refund Timelines for Cancelled Prepaid Orders
             </h2>
             <p>
-              Approved refunds are credited in accordance with the official settlement timelines of our payment partner, <strong>Razorpay</strong>, and standard Indian banking operations:
+              For prepaid orders cancelled prior to dispatch (or approved support refunds), amounts are settled back to your original payment source via <strong>Razorpay</strong>:
             </p>
-
             <div className="overflow-x-auto border border-[#e5e5e5] rounded-lg mt-2">
               <table className="w-full text-left text-xs">
                 <thead className="bg-[#fafafa] border-b border-[#e5e5e5] text-[#171717]">
@@ -235,90 +188,28 @@ export default function ReturnPolicyPage() {
                 </thead>
                 <tbody className="divide-y divide-[#e5e5e5]">
                   <tr>
-                    <td className="p-3 font-medium text-[#171717]">UPI (Google Pay, PhonePe, Paytm, etc.)</td>
+                    <td className="p-3 font-medium text-[#171717]">UPI (Google Pay, PhonePe, Paytm)</td>
                     <td className="p-3">Original linked bank account via UPI</td>
                     <td className="p-3 font-medium text-[#171717]">3 to 5 business days</td>
                   </tr>
                   <tr>
-                    <td className="p-3 font-medium text-[#171717]">Credit / Debit Card (Visa, Mastercard, RuPay)</td>
-                    <td className="p-3">Original card account statement</td>
+                    <td className="p-3 font-medium text-[#171717]">Credit / Debit Card &amp; Net Banking</td>
+                    <td className="p-3">Original card or originating bank account</td>
                     <td className="p-3 font-medium text-[#171717]">5 to 7 business days</td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-medium text-[#171717]">Net Banking</td>
-                    <td className="p-3">Original originating bank account</td>
-                    <td className="p-3 font-medium text-[#171717]">5 to 7 business days</td>
-                  </tr>
-                  <tr>
-                    <td className="p-3 font-medium text-[#171717]">Cash on Delivery (COD)</td>
-                    <td className="p-3">Direct NEFT / IMPS / UPI transfer</td>
-                    <td className="p-3 font-medium text-[#171717]">3 to 5 business days (after verifying bank details)</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-
-            <p className="text-[11px] text-[#737373] pt-1">
-              <em>Note:</em> Public holidays, bank strikes, and weekend settlement cutoffs may occasionally cause minor settlement delays beyond our control.
-            </p>
           </section>
 
           {/* Section 6 */}
-          <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
-            <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
-              <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">6</span>
-              How to Request a Return (Step-by-Step)
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-              <div className="p-4 rounded-lg border border-[#e5e5e5] bg-[#fafafa] space-y-2">
-                <span className="font-mono text-xs font-bold text-[#171717] block">STEP 01</span>
-                <h4 className="font-semibold text-xs text-[#171717]">Contact Customer Support</h4>
-                <p className="text-[11px] text-[#737373] leading-relaxed">
-                  Email <strong>{CONTACT_EMAIL}</strong> or call <strong>{CONTACT_PHONE}</strong> with your Order ID (e.g. #ORD-...) and clear pictures of the item and original packaging.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-lg border border-[#e5e5e5] bg-[#fafafa] space-y-2">
-                <span className="font-mono text-xs font-bold text-[#171717] block">STEP 02</span>
-                <h4 className="font-semibold text-xs text-[#171717]">Doorstep Reverse Pickup</h4>
-                <p className="text-[11px] text-[#737373] leading-relaxed">
-                  Upon approval, our courier will pick up the package from your delivery address within 2–3 business days. Hand over the securely packed item and invoice.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-lg border border-[#e5e5e5] bg-[#fafafa] space-y-2">
-                <span className="font-mono text-xs font-bold text-[#171717] block">STEP 03</span>
-                <h4 className="font-semibold text-xs text-[#171717]">Inspection &amp; Refund</h4>
-                <p className="text-[11px] text-[#737373] leading-relaxed">
-                  After passing quality verification at our facility, the refund is initiated to your original payment method, and you receive an email confirmation.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          {/* Section 7 */}
-          <section className="space-y-3 pb-6 border-b border-[#e5e5e5]">
-            <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
-              <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">7</span>
-              Order Cancellations
-            </h2>
-            <p>
-              You can cancel your order free of charge at any time before it enters the <strong>&ldquo;Shipped&rdquo;</strong> status by visiting your{' '}
-              <Link href="/account/orders" className="text-[#171717] underline font-medium">
-                Account Orders
-              </Link>{' '}
-              page. Once an order is shipped, cancellation is not possible; you may instead request a return within 7 days of delivery under this policy.
-            </p>
-          </section>
-
-          {/* Section 8 */}
           <section className="space-y-4">
             <h2 className="text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
-              <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">8</span>
-              Contact Support for Returns &amp; Assistance
+              <span className="w-6 h-6 rounded bg-[#171717] text-white text-xs flex items-center justify-center font-mono">6</span>
+              Contact Customer Support
             </h2>
             <p>
-              For any questions regarding returns, exchanges, or refund tracking, our dedicated support team is at your service:
+              For shipping inquiries, pre-dispatch cancellations, or order assistance, reach out to our team:
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -349,30 +240,13 @@ export default function ReturnPolicyPage() {
             <div className="p-4 rounded-lg bg-white border border-[#e5e5e5] text-xs text-[#737373] flex items-start gap-2.5">
               <MapPin className="w-4 h-4 text-[#171717] shrink-0 mt-0.5" />
               <div>
-                <span className="font-semibold text-[#171717] block mb-0.5">Physical Registered Office</span>
+                <span className="font-semibold text-[#171717] block">Dispatch &amp; Registered Office</span>
                 <p>{ADDRESS}</p>
               </div>
             </div>
           </section>
         </div>
-
-        {/* Back to Shopping CTA */}
-        <div className="pt-6 border-t border-[#e5e5e5] flex flex-col sm:flex-row items-center justify-between gap-4">
-          <Link
-            href="/"
-            className="w-full sm:w-auto px-5 py-2.5 rounded bg-[#171717] text-white hover:bg-black text-xs font-medium text-center transition-colors"
-          >
-            Back to Home
-          </Link>
-          <Link
-            href="/#contact-section"
-            className="w-full sm:w-auto px-5 py-2.5 rounded border border-[#e5e5e5] text-[#171717] hover:bg-[#fafafa] text-xs font-medium text-center transition-colors"
-          >
-            Submit Support Request
-          </Link>
-        </div>
       </div>
     </div>
   );
 }
-

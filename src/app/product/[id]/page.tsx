@@ -8,7 +8,7 @@ import {
   ShoppingBag,
   Heart,
   Truck,
-  RotateCcw,
+  Banknote,
   ShieldCheck,
   Check,
   AlertCircle,
@@ -305,7 +305,7 @@ export default function ProductDetailPage({ params }: PageProps) {
               <h3 className="text-xs font-semibold uppercase tracking-wider text-[#737373]">Product Description</h3>
               <div className="text-xs sm:text-sm text-[#171717] leading-relaxed whitespace-pre-line bg-[#fafafa] p-3.5 rounded-lg border border-[#e5e5e5]">
                 {product.description ||
-                  `Genuine ${product.name} delivered directly from VED-HUB fulfillment center. Features OEM quality verification, tamper-resistant packaging, and 7-day return coverage.`}
+                  `Genuine ${product.name} delivered directly from VED-HUB fulfillment center with OEM quality verification, tamper-resistant packaging, pan-India express dispatch, and Cash on Delivery support.`}
               </div>
             </div>
 
@@ -453,8 +453,8 @@ export default function ProductDetailPage({ params }: PageProps) {
             {/* Trust Highlights */}
             <div className="grid grid-cols-3 gap-2.5 pt-1">
               {[
-                { Icon: Truck, title: 'Express Delivery', sub: 'Orders over ₹499' },
-                { Icon: RotateCcw, title: '7-Day Returns', sub: 'From delivery date' },
+                { Icon: Truck, title: 'Express Dispatch', sub: 'Pan-India delivery' },
+                { Icon: Banknote, title: 'Cash on Delivery', sub: 'COD & UPI available' },
                 { Icon: ShieldCheck, title: '100% Genuine', sub: 'Quality assured' },
               ].map(({ Icon, title, sub }) => (
                 <div key={title} className="p-3 rounded-lg bg-[#fafafa] border border-[#e5e5e5] text-center">
@@ -546,13 +546,13 @@ export default function ProductDetailPage({ params }: PageProps) {
 
               <div className="space-y-2">
                 <h3 className="font-bold text-[#171717] flex items-center gap-1.5">
-                  <RotateCcw className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>7-Day Return Coverage</span>
+                  <Banknote className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Flexible Payment &amp; Support</span>
                 </h3>
                 <p className="text-[#737373]">
-                  Protected under VED-HUB&apos;s standard return guarantee. In the unlikely event of transit damage or an incorrect item, request an immediate replacement or full refund under our{' '}
+                  Pay conveniently via Cash on Delivery (COD), UPI, cards, or net banking. Every order ships in tamper-evident packaging under our{' '}
                   <Link href="/return-policy" className="text-blue-700 underline font-semibold">
-                    7-Day Return Policy
+                    Shipping &amp; Cancellation Policy
                   </Link>.
                 </p>
               </div>

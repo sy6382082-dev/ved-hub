@@ -314,7 +314,7 @@ export async function sendOrderConfirmationInvoiceEmail({
             </table>
 
             <div style="background-color: #eff6ff; border-left: 4px solid #2874f0; padding: 12px; border-radius: 4px; font-size: 12px; color: #1e40af;">
-              🛡️ All products are 100% Genuine OEM with a 7-day replacement guarantee.
+              🚚 100% Genuine Supplies • Pan-India Express Dispatch &amp; Cash on Delivery Available.
             </div>
           </td>
         </tr>
@@ -459,7 +459,7 @@ export async function sendOrderDeliveredEmail({
         <tr>
           <td style="font-size: 13px; color: #334155; line-height: 1.6;">
             <p>Your order <strong>#${orderNumber}</strong> has been successfully delivered.</p>
-            <p>All purchases are covered by our <strong>7-Day Replacement Guarantee</strong>.</p>
+            <p>Thank you for shopping with VED-HUB — <strong>Pan-India Express Dispatch &amp; Genuine Supplies</strong>.</p>
             <p style="font-size: 12px; color: #64748b;">For help or feedback, reach out to <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
           </td>
         </tr>

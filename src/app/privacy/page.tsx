@@ -111,7 +111,7 @@ export default function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-1.5 text-xs text-[#171717]">
               <li>Fulfilling, packaging, and dispatching your product orders via trusted courier partners.</li>
               <li>Sending essential order confirmations, shipping tracking updates, and invoices.</li>
-              <li>Providing customer support, handling 7-day return/replacement requests, and resolving inquiries.</li>
+              <li>Providing customer support, handling pre-dispatch cancellations, and resolving order inquiries.</li>
               <li>Preventing fraudulent transactions and ensuring overall website security.</li>
               <li>Complying with statutory legal obligations under Indian taxation (GST) and e-commerce consumer laws.</li>
             </ul>

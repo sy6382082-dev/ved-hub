@@ -67,7 +67,7 @@ export function Header() {
         {/* Top Announcement Bar - Clean single trust bar */}
         <div className="bg-[#172337] text-white text-xs sm:text-sm py-2 px-4 text-center font-medium border-b border-slate-800 flex items-center justify-center gap-2">
           <span>
-            🚚 <strong>Free Express Delivery</strong> on orders ₹499+ • 100% Genuine Supplies • 7-Day Replacement Guarantee
+            🚚 <strong>Free Express Delivery</strong> on orders ₹499+ • 100% Genuine Supplies • Pan-India Express Dispatch &amp; Cash on Delivery Available
           </span>
         </div>
 

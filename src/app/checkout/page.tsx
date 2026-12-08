@@ -1114,11 +1114,11 @@ export default function CheckoutPage() {
                       <ShieldCheck className="w-3.5 h-3.5 text-[#171717]" /> VED-HUB Order Guarantee
                     </span>
                     <span className="text-[10px] text-[#171717] bg-[#f5f5f5] px-1.5 py-0.5 rounded border border-[#e5e5e5]">
-                      7-Day Returns
+                      COD Available
                     </span>
                   </div>
                   <p>
-                    Authentic items with complete support. Eligible for returns within 7 calendar days of delivery. Payments secured via Razorpay.
+                    Authentic items with pan-India express dispatch, Cash on Delivery support, and secure online payments via Razorpay.
                   </p>
                 </div>
 

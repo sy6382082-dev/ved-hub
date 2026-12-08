@@ -278,10 +278,10 @@ export default function OrderInvoicePage() {
           <div className="space-y-2 max-w-sm">
             <div className="p-3 rounded bg-[#fafafa] border border-[#e5e5e5] space-y-1 text-[11px] text-[#737373]">
               <p className="font-semibold text-[#171717] flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-blue-600" /> 7-Day Replacement Guarantee
+                <ShieldCheck className="w-3.5 h-3.5 text-blue-600" /> 100% Genuine VED-HUB Guarantee
               </p>
               <p>
-                Every purchase is protected under our 7-day hassle-free return and replacement policy.
+                Every order ships with verified quality packaging and pan-India express courier tracking.
               </p>
             </div>
             <p className="text-[10px] text-[#737373] italic">

@@ -6,7 +6,7 @@ import {
   ArrowRight,
   ShieldCheck,
   Truck,
-  RotateCcw,
+  Banknote,
   Headphones,
 } from 'lucide-react';
 import { FlipkartCategoryStrip } from './FlipkartCategoryStrip';
@@ -186,11 +186,11 @@ export function FlipkartHomePageClient({
 
             <div className="flex items-center gap-3 p-3 bg-white rounded-xl border border-slate-200 shadow-2xs">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                <RotateCcw className="w-5 h-5 stroke-[2.2]" />
+                <Banknote className="w-5 h-5 stroke-[2.2]" />
               </div>
               <div>
-                <div className="text-xs font-bold text-slate-900">7-Day Easy Returns</div>
-                <div className="text-[10px] text-slate-500">Doorstep pickup &amp; instant refunds</div>
+                <div className="text-xs font-bold text-slate-900">Cash on Delivery</div>
+                <div className="text-[10px] text-slate-500">Pay via COD, UPI, or cards across India</div>
               </div>
             </div>
 

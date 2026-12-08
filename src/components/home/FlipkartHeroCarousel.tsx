@@ -80,7 +80,7 @@ export function FlipkartHeroCarousel({ activeTab, products }: FlipkartHeroCarous
       title: p.name,
       subtitle:
         p.description ||
-        `Genuine ${p.name} delivered across India with verified quality and easy 7-day returns.`,
+        `Genuine ${p.name} with pan-India express dispatch & Cash on Delivery available.`,
       ctaText: 'View Product',
       ctaLink: `/product/${p.slug || p.id}`,
       bgGradient: GRADIENTS[idx % GRADIENTS.length],

@@ -66,7 +66,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/return-policy" className="hover:text-white transition-colors">
-                  7-Day Return Promise
+                  Pan-India Express Shipping
                 </Link>
               </li>
               <li>
@@ -168,7 +168,7 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/return-policy" className="hover:text-white transition-colors">
-                  7-Day Return Policy
+                  Shipping &amp; Cancellation Policy
                 </Link>
               </li>
               <li>

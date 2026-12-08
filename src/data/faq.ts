@@ -18,24 +18,24 @@ export const faqItems: FAQItem[] = [
   },
   {
     id: 'faq-3',
-    category: 'Returns',
-    question: 'What is your 7-day return and replacement policy?',
+    category: 'Payments & COD',
+    question: 'Is Cash on Delivery (COD) available across India?',
     answer:
-      'Every order is backed by our 7-Day Return and Replacement Guarantee. If any product arrives damaged in transit, defective, or mismatching your order, you can initiate a return or free replacement within 7 calendar days of delivery. Ink bottles must be factory-sealed and uninstalled, and jewellery must be in original condition with tags intact.',
+      'Yes! We offer Pan-India Express Dispatch with Cash on Delivery (COD) available on serviceable PIN codes across India, alongside secure Razorpay UPI, card, and Net Banking checkouts.',
   },
   {
     id: 'faq-4',
-    category: 'Refunds',
-    question: 'How do refunds get processed and what is the timeline?',
+    category: 'Cancellations',
+    question: 'Can I cancel an order and how do prepaid refunds work?',
     answer:
-      'Once a returned package is collected and verified by our warehouse team, refunds are approved immediately. The amount is automatically refunded back to your original payment method (via Razorpay for UPI, debit/credit cards, and Net Banking). Refunds typically reflect in your bank account within 5 to 7 business days. For Cash on Delivery orders, refunds are credited directly to your verified UPI ID or bank account.',
+      'You can cancel your order free of charge anytime before it is dispatched from your Account Orders page. For cancelled prepaid orders, refunds are automatically processed back to your original payment method via Razorpay within 3 to 7 business days.',
   },
   {
     id: 'faq-5',
-    category: 'Returns',
-    question: 'How do I request a return or replacement?',
+    category: 'Support',
+    question: 'What if my package arrives damaged in transit?',
     answer:
-      `To request a return within the 7-day window, simply navigate to 'My Orders' in your account, email ${CONTACT_EMAIL}, or call our support line at ${CONTACT_PHONE} (Mon - Sat: 9:00 AM - 8:00 PM IST) with your Order Number and photo of the package. Our support team will schedule a doorstep return pickup.`,
+      `All orders are packed in tamper-resistant protective packaging. If a parcel is damaged during courier transit, please contact ${CONTACT_EMAIL} or ${CONTACT_PHONE} (Mon - Sat: 9:00 AM - 8:00 PM IST) within 48 hours of delivery with your Order Number and parcel photos/unboxing video.`,
   },
   {
     id: 'faq-6',
@@ -63,6 +63,6 @@ export const faqItems: FAQItem[] = [
     category: 'Support',
     question: 'Who do I contact for customer support or order escalation?',
     answer:
-      `For any order queries, returns, or support assistance, our dedicated customer support team is available via email at ${CONTACT_EMAIL} or by calling our customer helpline at ${CONTACT_PHONE} (Mon-Sat, 9:00 AM - 8:00 PM IST). We respond to all queries promptly.`,
+      `For any order queries, tracking updates, or support assistance, our dedicated customer support team is available via email at ${CONTACT_EMAIL} or by calling our customer helpline at ${CONTACT_PHONE} (Mon-Sat, 9:00 AM - 8:00 PM IST). We respond to all queries promptly.`,
   },
 ];

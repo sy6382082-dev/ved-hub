@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   CheckCircle,
   Truck,
+  Headphones,
   RotateCcw,
   Loader2,
   ExternalLink,
@@ -371,12 +372,12 @@ export default function OrdersPage() {
                       {/* Live Shiprocket Shipment Tracking */}
                       <ShipmentTrackingCard orderId={order.id} compact />
 
-                      {/* 7-Day Return Policy Notice */}
+                      {/* Support & Shipping Policy Notice */}
                       <div className="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <RotateCcw className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
+                          <Headphones className="w-4 h-4 text-slate-700 dark:text-slate-300 shrink-0" />
                           <span>
-                            <strong>7-Day Return Policy:</strong> Returns can be requested within 7 calendar days of delivery.
+                            <strong>Need Help With This Order?</strong> Contact support for transit issues, tracking, or cancellations before dispatch.
                           </span>
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
@@ -388,10 +389,10 @@ export default function OrdersPage() {
                           </Link>
                           {order.status === 'delivered' && (
                             <a
-                              href={`mailto:support@ved-hub.in?subject=Return%20Request%20-%20Order%20%23${order.orderNumber}`}
+                              href={`mailto:support@ved-hub.in?subject=Order%20Support%20-%20Order%20%23${order.orderNumber}`}
                               className="px-2.5 py-1 rounded-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-[11px] font-medium hover:opacity-90 transition-opacity"
                             >
-                              Request Return
+                              Contact Support
                             </a>
                           )}
                         </div>

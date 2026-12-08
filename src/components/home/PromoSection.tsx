@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Truck, RotateCcw, ShieldCheck, Headphones, ArrowRight } from 'lucide-react';
+import { Truck, Banknote, ShieldCheck, Headphones, ArrowRight } from 'lucide-react';
 
 export function PromoSection() {
   const trustItems = [
@@ -12,9 +12,9 @@ export function PromoSection() {
       description: 'Standard express dispatch across metro and tier cities.',
     },
     {
-      icon: <RotateCcw className="w-5 h-5 text-[#171717]" />,
-      title: '7-Day Returns',
-      description: 'Request a return within 7 calendar days of delivery for eligible items.',
+      icon: <Banknote className="w-5 h-5 text-[#171717]" />,
+      title: 'Cash on Delivery',
+      description: 'Pan-India express dispatch with convenient COD & online payment options.',
     },
     {
       icon: <ShieldCheck className="w-5 h-5 text-[#171717]" />,
