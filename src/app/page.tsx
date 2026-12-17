@@ -2,9 +2,10 @@ import React from 'react';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
 import { FlipkartHomePageClient } from '@/components/home/FlipkartHomePageClient';
+import { normalizeStorefrontImages } from '@/lib/product-images';
 import type { Product, Category } from '@/types';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 
 export default async function HomePage() {
   let productsList: Product[] = [];
@@ -33,16 +34,9 @@ export default async function HomePage() {
 
     storeCategories = rawCategories;
     productsList = rawProducts.map((p) => {
-      let images: string[] = [];
+      const images = normalizeStorefrontImages(p.id, p.images, p.updatedAt);
       let features: string[] = [];
       let specifications: Record<string, string> = {};
-
-      try {
-        const parsed = JSON.parse(p.images);
-        images = Array.isArray(parsed) ? parsed : [];
-      } catch {
-        images = [];
-      }
 
       try {
         const parsed = JSON.parse(p.features);
@@ -75,7 +69,7 @@ export default async function HomePage() {
         reviewCount: p.reviewCount && p.reviewCount > 0 ? p.reviewCount : 240,
         inStock: stock > 0,
         stockCount: Math.max(0, stock),
-        images: images.length > 0 ? images : ['/images/brother-ink-products.jpg'],
+        images,
         description: p.description || '',
         features,
         specifications,

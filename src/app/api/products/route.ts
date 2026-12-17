@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
+import { normalizeStorefrontImages } from '@/lib/product-images';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
@@ -144,7 +145,7 @@ export async function GET(req: NextRequest) {
         category: p.category.slug,
         price: p.price / 100,
         originalPrice: p.originalPrice / 100,
-        images: JSON.parse(p.images) as string[],
+        images: normalizeStorefrontImages(p.id, p.images, p.updatedAt),
         features: JSON.parse(p.features) as string[],
         specifications: JSON.parse(p.specifications) as Record<string, string>,
         stockCount: Math.max(0, available),

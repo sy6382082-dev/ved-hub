@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
 import { prisma } from '@/lib/db';
 
@@ -55,6 +56,10 @@ export async function POST(req: NextRequest) {
         isActive: true,
       },
     });
+
+    revalidatePath('/');
+    revalidatePath('/products');
+    revalidatePath('/search');
 
     return NextResponse.json(
       { category, message: `Category "${category.name}" created successfully!` },

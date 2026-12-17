@@ -11,7 +11,20 @@ const globalForPrisma = globalThis as unknown as {
  * as well as standard `DATABASE_URL` or local SQLite (`file:./dev.db`).
  */
 function getDatabaseUrl(): string | undefined {
+  // Prefer pooled PostgreSQL URLs in serverless production environments before direct connections.
+  const postgresCandidates = [
+    process.env.DATABASE_URL_POOLED,
+    process.env.POSTGRES_PRISMA_URL,
+    process.env.DATABASE_URL,
+    process.env.POSTGRES_URL,
+  ];
+
   let url =
+    postgresCandidates.find(
+      (candidate) =>
+        typeof candidate === 'string' &&
+        (candidate.startsWith('postgres://') || candidate.startsWith('postgresql://'))
+    ) ||
     process.env.DATABASE_URL ||
     process.env.POSTGRES_PRISMA_URL ||
     process.env.POSTGRES_URL ||

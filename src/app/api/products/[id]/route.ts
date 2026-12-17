@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { products as fallbackProducts } from '@/data/products';
+import { normalizeStorefrontImages } from '@/lib/product-images';
 
 export async function GET(
   _req: NextRequest,
@@ -88,9 +89,8 @@ export async function GET(
         const comp = item.componentProduct;
         const compStock = (comp.inventory?.stockCount ?? 0) - (comp.inventory?.reserved ?? 0);
         let compSpecs: Record<string, string> = {};
-        let compImgs: string[] = [];
         try { compSpecs = JSON.parse(comp.specifications); } catch { compSpecs = {}; }
-        try { compImgs = JSON.parse(comp.images); } catch { compImgs = []; }
+        const compImgs = normalizeStorefrontImages(comp.id, comp.images, comp.updatedAt);
 
         return {
           id: comp.id,
@@ -137,29 +137,35 @@ export async function GET(
 
     const inStock = stockCount > 0;
 
-    let images: string[] = [];
+    const images = normalizeStorefrontImages(product.id, product.images, product.updatedAt);
     let features: string[] = [];
     let specifications: Record<string, string> = {};
 
-    try { images = JSON.parse(product.images as string); } catch { images = []; }
     try { features = JSON.parse(product.features as string); } catch { features = []; }
     try { specifications = JSON.parse(product.specifications as string); } catch { specifications = {}; }
 
-    return NextResponse.json({
-      product: {
-        ...product,
-        slug: product.slug || product.id,
-        category: product.category.slug,
-        price: product.price / 100,
-        originalPrice: product.originalPrice / 100,
-        images,
-        features,
-        specifications,
-        stockCount: Math.max(0, stockCount),
-        inStock,
-        bundleComponents,
+    return NextResponse.json(
+      {
+        product: {
+          ...product,
+          slug: product.slug || product.id,
+          category: product.category.slug,
+          price: product.price / 100,
+          originalPrice: product.originalPrice / 100,
+          images,
+          features,
+          specifications,
+          stockCount: Math.max(0, stockCount),
+          inStock,
+          bundleComponents,
+        },
       },
-    });
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   } catch (err) {
     console.error('[GET /api/products/[id]] Error, checking fallback catalog:', err);
     const fallback = fallbackProducts.find((p) => p.id === id || p.slug === id);
