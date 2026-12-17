@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState, useMemo, useRef,
 import { Product, CartItem } from '@/types';
 import { FREE_SHIPPING_THRESHOLD, STANDARD_SHIPPING_FEE, GST_RATE } from '@/lib/constants';
 import { useAuth } from '@/context/AuthContext';
+import { trackAddToCart } from '@/lib/meta-pixel';
 
 interface CartContextType {
   items: CartItem[];
@@ -200,6 +201,27 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       syncToServer(updated);
       return updated;
+    });
+
+    const maxStock = normalizedProduct.stockCount ?? 10;
+    const addedQuantity = Math.max(1, Math.min(quantity, maxStock));
+    const rawCat = (normalizedProduct as unknown as Record<string, unknown>).category;
+    const categoryName =
+      typeof rawCat === 'object' && rawCat !== null
+        ? (rawCat as { name?: string; slug?: string }).name ||
+          (rawCat as { slug?: string }).slug ||
+          ''
+        : typeof rawCat === 'string'
+        ? rawCat
+        : '';
+
+    trackAddToCart({
+      id: normalizedProduct.id || normalizedProduct.slug || normalizedProduct.name,
+      name: normalizedProduct.name,
+      category: categoryName,
+      price: normalizedProduct.price,
+      quantity: addedQuantity,
+      currency: 'INR',
     });
 
     setIsCartOpen(true);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useId } from 'react';
+import React, { useState, useEffect, useId, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -24,6 +24,7 @@ import { useAuth } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import { SITE_NAME } from '@/lib/constants';
+import { trackInitiateCheckout } from '@/lib/meta-pixel';
 
 interface ValidatedItem {
   productId: string;
@@ -107,8 +108,9 @@ function loadRazorpayScript(): Promise<boolean> {
 export default function CheckoutPage() {
   const router = useRouter();
   const idempotencySeed = useId();
-  const { items, totalItems, subtotal, clearCart } = useCart();
+  const { items, totalItems, subtotal, grandTotal, clearCart } = useCart();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
+  const initiateCheckoutTrackedRef = useRef(false);
 
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
@@ -136,6 +138,23 @@ export default function CheckoutPage() {
     grandTotal: number;
     errors: string[];
   } | null>(null);
+
+  // Track Meta Pixel InitiateCheckout once when entering checkout with cart items
+  useEffect(() => {
+    if (initiateCheckoutTrackedRef.current || items.length === 0) return;
+    initiateCheckoutTrackedRef.current = true;
+
+    trackInitiateCheckout({
+      items: items.map((i) => ({
+        id: i.product.id || i.product.slug || i.product.name,
+        quantity: i.quantity,
+        price: i.product.price,
+      })),
+      numItems: totalItems,
+      value: validatedData?.grandTotal ?? grandTotal ?? subtotal,
+      currency: 'INR',
+    });
+  }, [items, totalItems, validatedData?.grandTotal, grandTotal, subtotal]);
 
   const [isValidating, setIsValidating] = useState(false);
   const [isPlacingOrder, setIsPlacingOrder] = useState(false);

@@ -19,6 +19,7 @@ import {
 import { formatPrice } from '@/lib/utils';
 import { Button } from '@/components/ui/Button';
 import ShipmentTrackingCard from '@/components/orders/ShipmentTrackingCard';
+import { trackPurchase } from '@/lib/meta-pixel';
 
 interface OrderItem {
   id: string;
@@ -89,6 +90,24 @@ export default function OrderConfirmationPage() {
       })
       .finally(() => setLoading(false));
   }, [orderId]);
+
+  useEffect(() => {
+    if (!order) return;
+    if (order.status === 'cancelled' || order.paymentStatus === 'failed') return;
+
+    const numItems = order.items.reduce((sum, item) => sum + item.quantity, 0);
+    trackPurchase({
+      orderId: order.orderNumber || order.id,
+      value: order.grandTotal,
+      currency: 'INR',
+      numItems,
+      items: order.items.map((item) => ({
+        id: item.productId || item.slug || item.id,
+        quantity: item.quantity,
+        price: item.price,
+      })),
+    });
+  }, [order]);
 
   if (loading) {
     return (

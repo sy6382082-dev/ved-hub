@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, use } from 'react';
+import React, { useState, useEffect, use, useRef } from 'react';
 import Link from 'next/link';
 import { notFound, useRouter } from 'next/navigation';
 import {
@@ -29,6 +29,7 @@ import { ProductCard } from '@/components/ui/ProductCard';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { ProductReviewsTab } from '@/components/product/ProductReviewsTab';
 import { ProductImageZoom } from '@/components/product/ProductImageZoom';
+import { trackViewContent } from '@/lib/meta-pixel';
 import type { Product } from '@/types';
 
 interface PageProps {
@@ -53,6 +54,33 @@ export default function ProductDetailPage({ params }: PageProps) {
   const [activeDetailTab, setActiveDetailTab] = useState<'overview' | 'specifications' | 'reviews'>('overview');
   const [wishlistLoading, setWishlistLoading] = useState(false);
   const [inWishlist, setInWishlist] = useState(false);
+  const viewedProductRef = useRef<string | null>(null);
+
+  // Track Meta Pixel ViewContent once per loaded product
+  useEffect(() => {
+    if (!product) return;
+    const contentId = product.id || product.slug;
+    if (!contentId || viewedProductRef.current === contentId) return;
+    viewedProductRef.current = contentId;
+
+    const rawCat = (product as unknown as Record<string, unknown>).category;
+    const categoryName =
+      typeof rawCat === 'object' && rawCat !== null
+        ? (rawCat as { name?: string; slug?: string }).name ||
+          (rawCat as { slug?: string }).slug ||
+          ''
+        : typeof rawCat === 'string'
+        ? rawCat
+        : '';
+
+    trackViewContent({
+      id: contentId,
+      name: product.name,
+      category: categoryName,
+      price: product.price,
+      currency: 'INR',
+    });
+  }, [product]);
 
   // Fetch product from DB
   useEffect(() => {
