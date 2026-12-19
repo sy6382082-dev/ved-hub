@@ -44,7 +44,7 @@ export function CookieConsent() {
     <div
       role="region"
       aria-label="Cookie Consent Banner"
-      className="fixed bottom-0 inset-x-0 z-50 p-4 bg-white border-t border-[#e5e5e5] shadow-lg transition-all no-print"
+      className="fixed bottom-16 md:bottom-0 inset-x-0 z-40 p-4 bg-white border-t border-[#e5e5e5] shadow-lg transition-all no-print"
     >
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3">

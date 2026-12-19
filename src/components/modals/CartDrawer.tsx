@@ -53,7 +53,7 @@ export function CartDrawer() {
   if (!isCartOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden no-print">
+    <div className="fixed inset-0 z-[60] overflow-hidden no-print">
       {/* Backdrop */}
       <div
         className="absolute inset-0 bg-black/40 transition-opacity backdrop-blur-2xs"
